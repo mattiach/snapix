@@ -1,0 +1,32 @@
+{
+  "bpm": 120,
+  "sections": { "capture": 0, "edit": 4, "beautify": 11, "share": 15, "outro": 18, "end": 23 },
+  "cues": {
+    "prtsc": 4,
+    "dragStart": 6.5,
+    "dragEnd": 12,
+    "release": 13,
+    "toolArrow": 19,
+    "arrowStart": 20,
+    "arrowEnd": 22,
+    "toolText": 24,
+    "textClick": 25,
+    "typeStart": 25.5,
+    "typeEnd": 29.5,
+    "toolCounter": 31,
+    "counter1": 32,
+    "counter2": 33,
+    "counter3": 34,
+    "toolSpot": 36,
+    "spotStart": 37,
+    "spotEnd": 40,
+    "beautify": 45,
+    "auto": 54,
+    "copy": 63,
+    "endCard": 72
+  },
+  "clicks": ["toolArrow", "arrowStart", "toolText", "textClick", "toolCounter", "counter1", "counter2", "counter3", "toolSpot", "spotStart", "beautify", "auto", "dragStart"],
+  "keys": ["prtsc", "copy"],
+  "shutter": "release",
+  "typing": { "from": "typeStart", "to": "typeEnd", "text": "A bench with a view" }
+}

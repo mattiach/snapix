@@ -1,0 +1,395 @@
+/* Snapix's interface redrawn in CSS, after app/src/style.rs: egui's dark visuals, "glass" panels
+   with soft corners, one accent colour, egui's default font (Ubuntu Light, from epaint_default_fonts;
+   licence in fonts/UFL.txt). Sizes are egui points: the pages are rendered at 150 %. */
+@font-face {
+  font-family: "egui";
+  src: url("fonts/Ubuntu-Light.ttf");
+}
+@font-face {
+  font-family: "Lato";
+  src: url("../../assets/fonts/Lato-Bold.ttf");
+  font-weight: 700;
+}
+
+:root {
+  --accent: #0a84ff;
+  --ink: #ebebf5;
+  --weak: #8c8c96;
+  --glass: rgb(30 30 34 / 0.86);
+  --edge: rgb(235 235 245 / 0.13);
+  --w22: rgb(235 235 245 / 0.086);
+  --w44: rgb(235 235 245 / 0.17);
+  --rule: rgb(235 235 245 / 0.16);
+  --canvas: #18181c;
+  --red: #e53935;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  font: 14px/1.2 "egui", sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+/* ---------------------------------------------------------------- window chrome (Windows 11, dark) */
+
+.titlebar {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
+  height: 32px;
+  padding-left: 12px;
+  font: 12px "Segoe UI", sans-serif;
+  color: #fff;
+  background: #202020;
+}
+.titlebar img {
+  width: 16px;
+  height: 16px;
+}
+.caps {
+  display: flex;
+  margin-left: auto;
+}
+.caps span {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 32px;
+  font: 10px "Segoe Fluent Icons", "Segoe MDL2 Assets";
+}
+
+/* The native menu bar: muda draws it, light. */
+.menubar {
+  display: flex;
+  flex: none;
+  height: 20px;
+  padding-left: 2px;
+  font: 12px/20px "Segoe UI", sans-serif;
+  color: #000;
+  background: #fff;
+}
+.menubar span {
+  padding: 0 7px;
+}
+
+.client {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: var(--canvas);
+}
+
+.photo {
+  position: absolute;
+  display: block;
+}
+
+/* ---------------------------------------------------------------- egui widgets */
+
+.glass {
+  position: absolute;
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 0 10px 32px rgb(0 0 0 / 0.43);
+}
+
+.bar {
+  top: 6px;
+  left: 50%;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 13px;
+  translate: -50% 0;
+}
+.grip {
+  position: relative;
+  width: 14px;
+  height: 26px;
+}
+/* two columns of three dots, in the grip shrunk by 3 × 7 */
+.dots {
+  position: absolute;
+  inset: 7px 3px;
+}
+.dots i {
+  position: absolute;
+  width: 3.2px;
+  height: 3.2px;
+  margin: -1.6px;
+  background: var(--ink);
+  border-radius: 50%;
+}
+.ico {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  border-radius: 7px;
+}
+.ico svg {
+  width: 15px;
+  height: 15px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ico.on {
+  color: #fff;
+  background: var(--accent);
+}
+.ico.off {
+  opacity: 0.35;
+}
+.sl,
+.btn {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  white-space: nowrap;
+  border-radius: 8px;
+}
+.sl.on {
+  color: #fff;
+  background: var(--accent);
+}
+.btn {
+  background: var(--w22);
+}
+.btn.primary {
+  color: #fff;
+  background: var(--accent);
+}
+.btn.dim {
+  opacity: 0.4;
+}
+.sep {
+  align-self: stretch;
+  width: 1px;
+  margin: 2px 4px;
+  background: var(--rule);
+}
+
+/* A floating panel: the Inspector top right, Beautify top left. */
+.panel {
+  top: 56px;
+  padding: 6px;
+}
+.panel.right {
+  right: 12px;
+  width: 250px;
+}
+.panel.left {
+  left: 12px;
+}
+.hdr {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding-left: 18px;
+}
+.hdr .grip {
+  position: absolute;
+  top: 5px;
+  left: 2px;
+  width: 8px;
+  height: 14px;
+}
+.hdr .dots {
+  inset: 0;
+}
+hr {
+  height: 1px;
+  margin: 6px 0;
+  background: var(--rule);
+  border: 0;
+}
+.title {
+  font-size: 15px;
+  color: #fff;
+}
+.grid {
+  display: grid;
+  white-space: nowrap;
+  grid-template-columns: auto 1fr;
+  gap: 6px 10px;
+  align-items: center;
+}
+.row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.note {
+  margin-top: 6px;
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--weak);
+}
+.swatch {
+  width: 40px;
+  height: 18px;
+  border-radius: 4px;
+}
+.check {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  font-size: 12px;
+  background: var(--w22);
+  border-radius: 4px;
+}
+
+/* egui's Slider: rail filled up to the handle, then the value in a drag box. */
+.slider {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.slider .rail {
+  position: relative;
+  width: var(--w, 100px);
+  height: 8px;
+  background: var(--w22);
+  border-radius: 4px;
+}
+.slider .rail::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--v);
+  content: "";
+  background: var(--accent);
+  border-radius: 4px;
+}
+.slider .rail::after {
+  position: absolute;
+  top: 50%;
+  left: var(--v);
+  width: 15px;
+  height: 15px;
+  content: "";
+  background: #2a2a30;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.val {
+  min-width: 48px;
+  padding: 2px 6px;
+  text-align: right;
+  white-space: nowrap;
+  background: var(--w22);
+  border-radius: 8px;
+}
+
+.combo {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  padding: 0 8px;
+  white-space: nowrap;
+  background: var(--w22);
+  border-radius: 8px;
+}
+.combo::after {
+  content: "";
+  border: 5px solid transparent;
+  border-top: 6px solid var(--ink);
+  translate: 0 3px;
+}
+.popup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 8px;
+}
+.popup .sl {
+  height: 22px;
+}
+.popup small {
+  padding: 2px 9px;
+  font-size: 10px;
+  color: var(--weak);
+}
+.popup hr {
+  margin: 3px 0;
+}
+
+.fold {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 6px;
+}
+.fold::before {
+  content: "";
+  border: 5px solid transparent;
+  border-top: 6px solid var(--ink);
+  translate: 0 3px;
+}
+
+/* Selection: a thin accent frame with white square handles and the rotate handle above. */
+.frame {
+  position: absolute;
+  border: 1.5px solid var(--accent);
+}
+.frame i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  background: #fff;
+  border: 1.5px solid var(--accent);
+}
+.frame b {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  width: 1.5px;
+  height: 26px;
+  background: var(--accent);
+}
+.frame b::before {
+  position: absolute;
+  top: -5px;
+  left: -4.25px;
+  width: 10px;
+  height: 10px;
+  content: "";
+  background: #fff;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+}
+
+.loupe {
+  position: absolute;
+  border: 3px solid #fff;
+  border-radius: 50%;
+}

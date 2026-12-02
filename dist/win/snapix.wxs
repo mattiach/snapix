@@ -1,0 +1,54 @@
+<!-- Snapix MSI (WiX 5): for all users (Program Files), a Start menu shortcut. No file types.
+     Built by scripts\release.ps1 after the release build; paths are relative to the repository root.
+     Settings and the log go to %APPDATA%\Snapix (Program Files is read-only for the app).
+     Start with Windows is the user's choice in Settings (a per-user Run value written by the app):
+     a per-machine uninstall can't remove it for every user; the app removes it when it is turned off,
+     and an entry pointing to a removed exe does nothing.
+     Keep UpgradeCode fixed forever: it is how a new version replaces the old one. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="Snapix" Manufacturer="mattiach" Version="$(Version)" Scope="perMachine"
+           UpgradeCode="3C0E5B7A-6D2F-4F1B-9E1A-6B3B7E2C9D41">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- the wizard: welcome, licence (an RTF made from LICENSE.md by scripts\release.ps1), folder,
+         progress, finish; needs `wix extension add -g WixToolset.UI.wixext/5.0.2` -->
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(LicenseRtf)" />
+
+    <Icon Id="snapix.ico" SourceFile="target\release\snapix.ico" />
+    <Property Id="ARPPRODUCTICON" Value="snapix.ico" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Snapix">
+        <Component Id="Exe">
+          <File Id="snapix.exe" Source="target\release\snapix.exe" KeyPath="yes" />
+          <File Source="LICENSE.md" />
+          <File Source="THIRD-PARTY-NOTICES.txt" />
+        </Component>
+        <Directory Id="Licenses" Name="licenses">
+          <Component Id="Lato">
+            <File Source="assets\fonts\OFL.txt" Name="Lato-OFL.txt" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <!-- ICE43 wants a non-advertised shortcut in a component whose KeyPath is under HKCU, also in a
+         per-machine package (an HKLM KeyPath failed ICE38/ICE43/ICE57; the exe's file KeyPath failed
+         ICE43/ICE57). The value only marks the component as installed. -->
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut">
+        <Shortcut Id="StartMenu" Name="Snapix" Target="[#snapix.exe]" WorkingDirectory="INSTALLFOLDER" Icon="snapix.ico" />
+        <RegistryValue Root="HKCU" Key="Software\Snapix" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="Main">
+      <ComponentRef Id="Exe" />
+      <ComponentRef Id="Lato" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Package>
+</Wix>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <link href="ui.css" rel="stylesheet">
+    <title>Snapix</title>
+  </head>
+  <body>
+    <div class="titlebar"><img alt="" src="../../assets/icon/snapix.png">Snapix<div class="caps"><span>&#xE921;</span><span>&#xE922;</span><span>&#xE8BB;</span></div></div>
+    <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Settings</span></div>
+    <div class="client">
+      <div style="position:absolute;left:356px;top:161px;width:820px;height:461px;display:grid;place-items:center;background:linear-gradient(135deg,#7c4dff,#00b0ff)">
+        <div style="width:68%;border-radius:9px;overflow:hidden;box-shadow:0 14px 40px rgb(0 0 0 / 0.45)">
+          <div style="height:27px;background:rgb(40 40 46);display:flex;gap:9px;align-items:center;padding-left:9px"><i style="width:9px;height:9px;border-radius:50%;background:rgb(96 96 104)"></i><i style="width:9px;height:9px;border-radius:50%;background:rgb(96 96 104)"></i><i style="width:9px;height:9px;border-radius:50%;background:rgb(96 96 104)"></i></div>
+          <!-- the region taken in screenshot 1: x 435-1242, y 330-660 of a 1280x1920 wallpaper shown from 900 px down -->
+          <div style="aspect-ratio:807/330;background:url(../photos/1.jpg) 91.97% 77.36% / 158.6% auto"></div>
+        </div>
+      </div>
+      <div class="bar glass" data-mode="beautify"></div>
+      <div class="glass panel left" style="width:320px;height:656px">
+        <div class="hdr">Beautify</div>
+        <hr>
+        <div class="row"><span class="check">&#x2714;</span>Apply when copying and saving</div>
+        <div style="margin-top:8px"><span class="btn">Auto-style</span></div>
+        <div class="fold">Background</div>
+        <div style="padding-left:14px;display:flex;flex-direction:column;gap:6px">
+          <div class="row"><span>Background</span><span class="combo">Gradient</span></div>
+          <div class="row"><span>Colours</span><span class="swatch" style="background:#7c4dff"></span><span class="swatch" style="background:#00b0ff"></span></div>
+          <div class="row"><div class="slider"><div class="rail" style="--v: 12.5%; --w: 130px;"></div><span class="val">45°</span></div><span>Angle</span></div>
+        </div>
+        <div class="fold">Size and shape</div>
+        <div class="grid" style="padding-left:14px;gap:6px 10px">
+          <span>Padding</span><div class="slider"><div class="rail" style="--v: 16%; --w: 130px;"></div><span class="val">64</span></div>
+          <span>Corners</span><div class="slider"><div class="rail" style="--v: 15%; --w: 130px;"></div><span class="val">12</span></div>
+          <span>Proportions</span><span><span class="combo">16:9</span></span>
+          <span>Window frame</span><span><span class="combo">Dark</span></span>
+        </div>
+        <div class="fold">Shadow</div>
+        <div class="grid" style="padding-left:14px;gap:6px 10px">
+          <span>Size</span><div class="slider"><div class="rail" style="--v: 27%; --w: 130px;"></div><span class="val">40</span></div>
+          <span>Shadow offset</span><div class="slider"><div class="rail" style="--v: 18%; --w: 130px;"></div><span class="val">14</span></div>
+          <span>Shadow strength</span><div class="slider"><div class="rail" style="--v: 45%; --w: 130px;"></div><span class="val">0.45</span></div>
+        </div>
+        <div class="fold">Border</div>
+        <div class="fold">Presets</div>
+      </div>
+    </div>
+    <script src="ui.js"></script>
+  </body>
+</html>

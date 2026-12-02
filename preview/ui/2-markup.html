@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <link href="ui.css" rel="stylesheet">
+    <title>Snapix</title>
+  </head>
+  <body>
+    <div class="titlebar"><img alt="" src="../../assets/icon/snapix.png">Snapix<div class="caps"><span>&#xE921;</span><span>&#xE922;</span><span>&#xE8BB;</span></div></div>
+    <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Settings</span></div>
+    <div class="client">
+      <img alt="" class="photo" src="../photos/2.jpg" style="left:389px;top:56px;width:422px;height:656px">
+      <svg class="shapes" style="position:absolute;left:389px;top:56px;overflow:visible" width="422" height="656">
+        <path d="M 112 96 Q 52 200 137 288" fill="none" stroke="#e53935" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 130.7 269.0 L 137 288 L 118.2 281.1" fill="none" stroke="#e53935" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="46" y="78" fill="#e53935" font-family="Lato" font-weight="700" font-size="30">Steam clock</text>
+        <circle cx="106" cy="408" r="15" fill="#e53935"/><text x="106" y="415" fill="#fff" font-family="Lato" font-weight="700" font-size="19" text-anchor="middle">1</text>
+        <circle cx="292" cy="300" r="15" fill="#e53935"/><text x="292" y="307" fill="#fff" font-family="Lato" font-weight="700" font-size="19" text-anchor="middle">2</text>
+      </svg>
+      <div class="loupe" data-cx="181" data-cy="335" data-r="62" data-z="2.2"></div>
+      <div class="frame" style="left:506px;top:327px;width:128px;height:128px"><b></b><i style="left:0%;top:0%"></i><i style="left:50%;top:0%"></i><i style="left:100%;top:0%"></i><i style="left:100%;top:50%"></i><i style="left:100%;top:100%"></i><i style="left:50%;top:100%"></i><i style="left:0%;top:100%"></i><i style="left:0%;top:50%"></i></div>
+      <div class="bar glass" data-tool="loupe"></div>
+      <div class="glass panel right">
+        <div class="hdr">Inspector</div>
+        <hr>
+        <div class="title">Loupe</div>
+        <hr>
+        <div class="grid">
+          <span>Outline</span><span class="swatch" style="background:#fff"></span>
+          <span>Width</span><div class="slider"><div class="rail" style="--v: 5%;"></div><span class="val">3.0 px</span></div>
+          <span>Opacity</span><div class="slider"><div class="rail" style="--v: 100%;"></div><span class="val">100 %</span></div>
+        </div>
+        <div class="row" style="margin-top:6px"><span>Zoom</span><div class="slider"><div class="rail" style="--v: 60%;"></div><span class="val">2.20×</span></div></div>
+        <p class="note">Drag it to move, drag the handles to resize or rotate, change it here. Enter (or Esc) confirms; Delete removes it. Until then clicks don't add new elements.</p>
+        <hr>
+        <div class="row"><span class="btn">Delete</span><span class="btn">Duplicate</span><span class="btn primary" style="margin-left:auto">Confirm</span></div>
+      </div>
+    </div>
+    <script src="ui.js"></script>
+  </body>
+</html>

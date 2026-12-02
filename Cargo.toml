@@ -1,0 +1,23 @@
+[workspace]
+members = ["core", "win", "app"]
+resolver = "3"
+
+[workspace.package]
+version = "1.3.75"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/mattiach/snapix"
+publish = false
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "unwind"
+opt-level = 3
+
+# the image work (shapes, redactions, Beautify) is ours: unoptimised it is many times slower
+[profile.dev.package.snapix-core]
+opt-level = 3
+
+[profile.dev.package."*"]
+opt-level = 3

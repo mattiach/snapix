@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <link href="ui.css" rel="stylesheet">
+    <title>Snapix</title>
+  </head>
+  <body>
+    <div class="titlebar"><img alt="" src="../../assets/icon/snapix.png">Snapix<div class="caps"><span>&#xE921;</span><span>&#xE922;</span><span>&#xE8BB;</span></div></div>
+    <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Settings</span></div>
+    <div class="client">
+      <img alt="" class="photo" src="../photos/3.jpg" style="left:381px;top:56px;width:437px;height:656px;filter:brightness(1.07) contrast(1.12) saturate(1.2)">
+      <div class="bar glass" data-tool="adjust"></div>
+      <div class="glass panel right" style="width:268px">
+        <div class="hdr">Inspector</div>
+        <hr>
+        <div class="title">Adjust</div>
+        <hr>
+        <div class="grid" style="gap:6px 8px">
+          <span>Exposure</span><div class="slider"><div class="rail" style="--v: 58%;"></div><span class="val">0.35 EV</span></div>
+          <span>Brightness</span><div class="slider"><div class="rail" style="--v: 54%;"></div><span class="val">8</span></div>
+          <span>Contrast</span><div class="slider"><div class="rail" style="--v: 56%;"></div><span class="val">12</span></div>
+          <span>Saturation</span><div class="slider"><div class="rail" style="--v: 60%;"></div><span class="val">20</span></div>
+          <span>Temperature</span><div class="slider"><div class="rail" style="--v: 45%;"></div><span class="val">-10</span></div>
+          <span>Hue</span><div class="slider"><div class="rail" style="--v: 50%;"></div><span class="val">0°</span></div>
+          <span>Sharpness</span><div class="slider"><div class="rail" style="--v: 65%;"></div><span class="val">30</span></div>
+        </div>
+        <div style="margin-top:10px"><span class="btn">Reset all</span></div>
+        <p class="note">Only the image is adjusted: shapes and text keep their colours, a Solid redaction its exact colour. Double-click a slider to reset it.</p>
+      </div>
+    </div>
+    <script src="ui.js"></script>
+  </body>
+</html>

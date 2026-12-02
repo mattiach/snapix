@@ -1,0 +1,55 @@
+name: Bug report
+description: Something in Snapix doesn't work as described.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Snapix version
+      description: Right-click snapix.exe → Properties → Details, or the file name of the installer.
+      placeholder: "1.3.5"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Install type
+      options: [Setup exe, MSI, Portable, Built from source]
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Win+R → `winver`.
+      placeholder: "Windows 11 24H2, build 26100"
+    validations:
+      required: true
+  - type: input
+    id: monitors
+    attributes:
+      label: Monitors and scaling
+      placeholder: "one 2560×1440 at 150 %"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Press PrintScreen
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: >
+        `snapix.log` in `%APPDATA%\Snapix` (or next to a portable `snapix.exe`). Set `SNAPIX_LOG=debug` for
+        more detail. Check it for anything private before pasting.
+      render: text
