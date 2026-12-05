@@ -231,7 +231,7 @@ pub struct Markup {
     pub pending: Option<Shape>,
     /// The redaction being drawn.
     pub pending_red: Option<Redaction>,
-    /// Mode and shape of the next redaction (the last ones chosen; Solid black at first).
+    /// Mode and shape of the next redaction (the last ones chosen; blur at first).
     pub redact_kind: RedactKind,
     pub redact_ellipse: bool,
     /// Font of the next text box (the last one chosen).
@@ -259,7 +259,7 @@ impl Markup {
             sel: Selection::default(),
             pending: None,
             pending_red: None,
-            redact_kind: RedactKind::Solid { color: [0, 0, 0] },
+            redact_kind: RedactKind::Blur { radius: 20.0 },
             redact_ellipse: false,
             text_font: (
                 FontSpec {

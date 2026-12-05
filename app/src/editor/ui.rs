@@ -50,11 +50,12 @@ fn toolbar(ctx: &egui::Context, m: &mut Markup, out: &mut Option<Out>, beauty: &
                 ui.horizontal(|ui| {
                     grip(ui, id, offset);
                     // Edit / Beautify: the two views of the editor
-                    if ui.selectable_label(!*beauty, t("editor-mode-edit")).clicked() {
+                    if ui.selectable_label(!*beauty, t("editor-mode-edit")).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                         *beauty = false;
                     }
                     if ui
                         .selectable_label(*beauty, t("editor-mode-beauty"))
+                        .on_hover_cursor(egui::CursorIcon::PointingHand)
                         .on_hover_text(t("beauty-tip"))
                         .clicked()
                     {
@@ -599,22 +600,29 @@ fn redaction_editor(ui: &mut egui::Ui, m: &mut Markup, kind: &RedactKind, ellips
         .spacing([10.0, 6.0])
         .show(ui, |ui| {
             ui.label(t("markup-redact-mode"));
-            ui.horizontal_wrapped(|ui| {
-                let (solid, blur, pixelate) = (
-                    matches!(k, RedactKind::Solid { .. }),
-                    matches!(k, RedactKind::Blur { .. }),
-                    matches!(k, RedactKind::Pixelate { .. }),
-                );
-                if ui.selectable_label(solid, t("markup-redact-solid")).clicked() && !solid {
-                    k = RedactKind::Solid { color: [0, 0, 0] };
-                }
-                if ui.selectable_label(blur, t("markup-redact-blur")).clicked() && !blur {
-                    k = RedactKind::Blur { radius: 20.0 };
-                }
-                if ui.selectable_label(pixelate, t("markup-redact-pixelate")).clicked() && !pixelate {
-                    k = RedactKind::Pixelate { block: 16 };
-                }
-            });
+            let (mut mode, selected) = match k {
+                RedactKind::Blur { .. } => (0, t("markup-redact-blur")),
+                RedactKind::Pixelate { .. } => (1, t("markup-redact-pixelate")),
+                RedactKind::Solid { .. } => (2, t("markup-redact-solid")),
+            };
+            egui::ComboBox::from_id_salt("redaction mode")
+                .selected_text(selected)
+                .show_ui(ui, |ui| {
+                    ui.selectable_value(&mut mode, 0, t("markup-redact-blur"))
+                        .on_hover_cursor(egui::CursorIcon::PointingHand);
+                    ui.selectable_value(&mut mode, 1, t("markup-redact-pixelate"))
+                        .on_hover_cursor(egui::CursorIcon::PointingHand);
+                    ui.selectable_value(&mut mode, 2, t("markup-redact-solid"))
+                        .on_hover_cursor(egui::CursorIcon::PointingHand);
+                })
+                .response
+                .on_hover_cursor(egui::CursorIcon::PointingHand);
+            k = match mode {
+                0 if !matches!(k, RedactKind::Blur { .. }) => RedactKind::Blur { radius: 20.0 },
+                1 if !matches!(k, RedactKind::Pixelate { .. }) => RedactKind::Pixelate { block: 16 },
+                2 if !matches!(k, RedactKind::Solid { .. }) => RedactKind::Solid { color: [0, 0, 0] },
+                _ => k.clone(),
+            };
             ui.end_row();
             match &mut k {
                 RedactKind::Blur { radius } => {
@@ -639,8 +647,8 @@ fn redaction_editor(ui: &mut egui::Ui, m: &mut Markup, kind: &RedactKind, ellips
             ui.end_row();
             ui.label(t("markup-redact-shape"));
             ui.horizontal(|ui| {
-                ui.selectable_value(&mut e, false, t("markup-kind-rect"));
-                ui.selectable_value(&mut e, true, t("markup-kind-ellipse"));
+                ui.selectable_value(&mut e, false, t("markup-kind-rect")).on_hover_cursor(egui::CursorIcon::PointingHand);
+                ui.selectable_value(&mut e, true, t("markup-kind-ellipse")).on_hover_cursor(egui::CursorIcon::PointingHand);
             });
             ui.end_row();
         });
@@ -678,7 +686,7 @@ fn font_editor(ui: &mut egui::Ui, m: &mut Markup, font: &FontSpec, align: TextAl
                 .show_ui(ui, |ui| {
                     for fam in snapix_core::edit::text::families() {
                         let sel = fam == f.family;
-                        if ui.selectable_label(sel, &fam).clicked() {
+                        if ui.selectable_label(sel, &fam).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                             f.family = fam;
                         }
                     }
@@ -712,7 +720,7 @@ fn font_editor(ui: &mut egui::Ui, m: &mut Markup, font: &FontSpec, align: TextAl
                     (TextAlign::Center, "markup-align-center"),
                     (TextAlign::Right, "markup-align-right"),
                 ] {
-                    ui.selectable_value(&mut a, al, t(id));
+                    ui.selectable_value(&mut a, al, t(id)).on_hover_cursor(egui::CursorIcon::PointingHand);
                 }
             });
             ui.end_row();
@@ -794,7 +802,7 @@ fn crop_panel(ui: &mut egui::Ui, m: &mut Markup) {
             .show_ui(ui, |ui| {
                 let mut list = |ui: &mut egui::Ui, presets: &[(&'static str, crop::Aspect)]| {
                     for (id, _) in presets {
-                        if ui.selectable_label(c.preset == *id, t(id)).clicked() {
+                        if ui.selectable_label(c.preset == *id, t(id)).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                             c.pick(&doc, id);
                         }
                     }
@@ -804,7 +812,7 @@ fn crop_panel(ui: &mut egui::Ui, m: &mut Markup) {
                 ui.label(egui::RichText::new(t("markup-crop-social")).small().weak());
                 list(ui, crop::SOCIAL);
                 ui.separator();
-                if ui.selectable_label(c.preset == crop::CUSTOM, t(crop::CUSTOM)).clicked() {
+                if ui.selectable_label(c.preset == crop::CUSTOM, t(crop::CUSTOM)).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                     let (w, h) = match c.aspect {
                         crop::Aspect::Ratio(w, h) => (w, h),
                         _ => (3, 2),

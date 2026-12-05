@@ -330,7 +330,7 @@ impl Session {
                                     (Mode::Window, "overlay-window"),
                                     (Mode::Screen, "overlay-screen"),
                                 ] {
-                                    if ui.selectable_label(mode == md, t(id)).clicked() {
+                                    if ui.selectable_label(mode == md, t(id)).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                                         chosen_mode = Some(md);
                                     }
                                 }

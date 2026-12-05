@@ -24,6 +24,7 @@ pub struct Beauty {
     preset_name: String,
     /// The preset whose bin was pressed: its row asks "Delete?".
     deleting: Option<usize>,
+    open_section: Option<&'static str>,
     /// Presets changed (the app writes beautify.toml).
     pub presets_changed: bool,
 }
@@ -82,6 +83,7 @@ impl Beauty {
             geom: None,
             preset_name: String::new(),
             deleting: None,
+            open_section: None,
             presets_changed: false,
         }
     }
@@ -216,7 +218,7 @@ impl Beauty {
         let room = ctx.content_rect();
         // the toolbar is above (56 pt), a margin below
         let width = (room.width() * 0.34).clamp(240.0, 320.0);
-        let height = (room.height() - 56.0 - 16.0).max(120.0);
+        let height = (room.height() - 56.0 - 16.0).clamp(120.0, 460.0);
         let id = egui::Id::unique("beautify panel");
         egui::Window::new(t("beauty-title"))
             .id(id)
@@ -228,15 +230,27 @@ impl Beauty {
             .movable(false)
             .resizable(false)
             .title_bar(false)
-            .fixed_size(egui::vec2(width, height))
+            .min_width(width)
+            .max_width(width)
+            .max_height(height)
             .show(ctx, |ui| {
                 super::ui::panel_header(ui, id, &t("beauty-title"));
-                ui.checkbox(&mut self.enabled, t("beauty-enabled"))
-                    .on_hover_cursor(egui::CursorIcon::PointingHand);
+                egui::Frame::new()
+                    .fill(crate::style::ACCENT.gamma_multiply(0.22))
+                    .stroke(egui::Stroke::new(1.0, crate::style::ACCENT.gamma_multiply(0.75)))
+                    .corner_radius(8.0)
+                    .inner_margin(egui::Margin::symmetric(8, 6))
+                    .show(ui, |ui| {
+                        ui.checkbox(
+                            &mut self.enabled,
+                            egui::RichText::new(t("beauty-enabled")).strong(),
+                        )
+                        .on_hover_cursor(egui::CursorIcon::PointingHand);
+                    });
                 if !self.enabled {
                     ui.label(egui::RichText::new(t("beauty-off-note")).small().weak());
                 }
-                egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| {
                     // sliders use the room there is (the label is beside them)
                     ui.spacing_mut().slider_width = (width - 150.0).max(90.0);
                     ui.add_enabled_ui(self.enabled, |ui| self.sections(ui, &mut ask));
@@ -253,12 +267,20 @@ impl Beauty {
         {
             *ask = Some(Ask::Auto);
         }
-        let fold = |id: &str| {
-            egui::CollapsingHeader::new(t(id))
-                .id_salt(id.to_string())
-                .default_open(true)
-        };
-        fold("beauty-background").show(ui, |ui| self.background(ui, ask));
+        macro_rules! fold {
+            ($id:literal, $body:expr) => {{
+                let opened = self.open_section == Some($id);
+                let response = egui::CollapsingHeader::new(t($id))
+                    .id_salt($id)
+                    .open(Some(opened))
+                    .show(ui, $body);
+                response.header_response.clone().on_hover_cursor(egui::CursorIcon::PointingHand);
+                if response.header_response.clicked() {
+                    self.open_section = if opened { None } else { Some($id) };
+                }
+            }};
+        }
+        fold!("beauty-background", |ui| self.background(ui, ask));
         let s = &mut self.style;
         let slider = |ui: &mut egui::Ui, id: &str, v: &mut f32, max: f32, decimals: usize| {
             ui.label(t(id));
@@ -266,7 +288,7 @@ impl Beauty {
                 .on_hover_cursor(egui::CursorIcon::PointingHand);
             ui.end_row();
         };
-        fold("beauty-section-shape").show(ui, |ui| {
+        fold!("beauty-section-shape", |ui| {
             egui::Grid::new("beauty shape").num_columns(2).show(ui, |ui| {
                 slider(ui, "beauty-padding", &mut s.padding, 400.0, 0);
                 slider(ui, "beauty-radius", &mut s.radius, 80.0, 0);
@@ -275,7 +297,8 @@ impl Beauty {
                     .selected_text(aspect_name(s.aspect))
                     .show_ui(ui, |ui| {
                         for a in Aspect::ALL {
-                            ui.selectable_value(&mut s.aspect, *a, aspect_name(*a));
+                            ui.selectable_value(&mut s.aspect, *a, aspect_name(*a))
+                                .on_hover_cursor(egui::CursorIcon::PointingHand);
                         }
                     })
                     .response
@@ -286,7 +309,8 @@ impl Beauty {
                     .selected_text(frame_name(s.frame))
                     .show_ui(ui, |ui| {
                         for f in [WindowFrame::None, WindowFrame::Light, WindowFrame::Dark] {
-                            ui.selectable_value(&mut s.frame, f, frame_name(f));
+                            ui.selectable_value(&mut s.frame, f, frame_name(f))
+                                .on_hover_cursor(egui::CursorIcon::PointingHand);
                         }
                     })
                     .response
@@ -294,14 +318,14 @@ impl Beauty {
                 ui.end_row();
             });
         });
-        fold("beauty-shadow").show(ui, |ui| {
+        fold!("beauty-shadow", |ui| {
             egui::Grid::new("beauty shadow").num_columns(2).show(ui, |ui| {
                 slider(ui, "beauty-shadow-size", &mut s.shadow, 150.0, 0);
                 slider(ui, "beauty-shadow-offset", &mut s.shadow_offset, 80.0, 0);
                 slider(ui, "beauty-shadow-opacity", &mut s.shadow_opacity, 1.0, 2);
             });
         });
-        fold("beauty-border").show(ui, |ui| {
+        fold!("beauty-border", |ui| {
             egui::Grid::new("beauty border").num_columns(2).show(ui, |ui| {
                 slider(ui, "beauty-border-width", &mut s.border, 20.0, 0);
                 ui.label(t("beauty-border-color"));
@@ -312,7 +336,7 @@ impl Beauty {
                 ui.end_row();
             });
         });
-        fold("beauty-presets").show(ui, |ui| self.presets_ui(ui, ask));
+        fold!("beauty-presets", |ui| self.presets_ui(ui, ask));
     }
 
     fn background(&mut self, ui: &mut egui::Ui, ask: &mut Option<Ask>) {
@@ -350,6 +374,7 @@ impl Beauty {
                     for (id, b) in &kinds {
                         if ui
                             .selectable_label(std::mem::discriminant(b) == current, t(id))
+                            .on_hover_cursor(egui::CursorIcon::PointingHand)
                             .clicked()
                             && std::mem::discriminant(b) != current
                         {
@@ -435,14 +460,17 @@ impl Beauty {
                     }
                     return;
                 }
-                if ui.button(&p.name).on_hover_text(t("beauty-preset-apply")).clicked() {
-                    self.style = p.style.clone();
-                }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if crate::ui::icons::button(ui, crate::ui::icons::Icon::Trash, false, t("beauty-preset-delete"))
                     .clicked()
                 {
                     self.deleting = Some(i);
                 }
+                if ui.add_sized([ui.available_width(), ui.spacing().interact_size.y], egui::Button::new(&p.name))
+                    .on_hover_text(t("beauty-preset-apply")).clicked() {
+                    self.style = p.style.clone();
+                }
+                });
             });
         }
         if let Some(i) = remove {
@@ -454,11 +482,12 @@ impl Beauty {
             ui.add(
                 egui::TextEdit::singleline(&mut self.preset_name)
                     .hint_text(t("beauty-preset-name"))
-                    .desired_width((ui.available_width() - 110.0).max(80.0)),
+                    .desired_width((ui.available_width() - 110.0).max(80.0))
+                    .char_limit(12),
             );
             let name = self.preset_name.trim().to_string();
             if ui
-                .add_enabled(!name.is_empty(), egui::Button::new(t("beauty-preset-save")))
+                .add_enabled(!name.is_empty() && (self.presets.len() < 10 || self.presets.iter().any(|p| p.name == name)), egui::Button::new(t("beauty-preset-save")))
                 .clicked()
             {
                 let mut saved = self.saved();

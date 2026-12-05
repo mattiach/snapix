@@ -551,7 +551,9 @@ impl Saved {
                 s.last = s.last.clamped();
                 for p in &mut s.presets {
                     p.style = p.style.clamped();
+                    p.name = p.name.chars().take(12).collect();
                 }
+                s.presets.truncate(10);
                 (s, None)
             }
             Err(e) => (Saved::default(), Some(e.to_string())),
@@ -564,8 +566,12 @@ impl Saved {
 
     /// Add or replace the preset called `name`.
     pub fn save_preset(&mut self, name: &str, style: &Style) {
+        let name: String = name.trim().chars().take(12).collect();
+        if name.is_empty() {
+            return;
+        }
         let p = Preset {
-            name: name.to_string(),
+            name: name.clone(),
             style: style.clamped(),
         };
         match self.presets.iter_mut().find(|x| x.name == name) {
@@ -577,10 +583,18 @@ impl Saved {
     /// Add presets read from a file: one with the same name is replaced. How many were added.
     pub fn import_presets(&mut self, list: Vec<Preset>) -> usize {
         let n = list.len();
+        let mut count = 0;
         for p in list {
+            if self.presets.iter().all(|saved| saved.name != p.name) && self.presets.len() >= 10 {
+                break;
+            }
+            if p.name.trim().is_empty() {
+                continue;
+            }
             self.save_preset(&p.name, &p.style);
+            count += 1;
         }
-        n
+        count.min(n)
     }
 }
 
@@ -617,7 +631,7 @@ pub fn presets_from_json(text: &str) -> Result<Vec<Preset>, String> {
     Ok(f.presets
         .into_iter()
         .filter_map(|p| {
-            let name = p.name.trim().to_string();
+            let name: String = p.name.trim().chars().take(12).collect();
             (!name.is_empty()).then(|| Preset {
                 name,
                 style: p.style.clamped(),

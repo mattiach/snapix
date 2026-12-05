@@ -289,9 +289,11 @@ impl SettingsWindow {
             egui::ComboBox::from_id_salt("language")
                 .selected_text(language_name(&self.draft.language))
                 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut self.draft.language, "system".into(), language_name("system"));
+                    ui.selectable_value(&mut self.draft.language, "system".into(), language_name("system"))
+                        .on_hover_cursor(egui::CursorIcon::PointingHand);
                     for (code, name) in crate::i18n::names() {
-                        ui.selectable_value(&mut self.draft.language, code.to_string(), name);
+                        ui.selectable_value(&mut self.draft.language, code.to_string(), name)
+                            .on_hover_cursor(egui::CursorIcon::PointingHand);
                     }
                 })
                 .response
@@ -358,7 +360,8 @@ impl SettingsWindow {
                 .selected_text(after_name(self.draft.after_capture))
                 .show_ui(ui, |ui| {
                     for a in AfterCapture::ALL {
-                        ui.selectable_value(&mut self.draft.after_capture, *a, after_name(*a));
+                        ui.selectable_value(&mut self.draft.after_capture, *a, after_name(*a))
+                            .on_hover_cursor(egui::CursorIcon::PointingHand);
                     }
                 })
                 .response
@@ -397,7 +400,8 @@ impl SettingsWindow {
                 .selected_text(self.draft.save_format.name())
                 .show_ui(ui, |ui| {
                     for f in ExportFormat::ALL {
-                        ui.selectable_value(&mut self.draft.save_format, *f, f.name());
+                        ui.selectable_value(&mut self.draft.save_format, *f, f.name())
+                            .on_hover_cursor(egui::CursorIcon::PointingHand);
                     }
                 })
                 .response
