@@ -130,7 +130,7 @@ managers or from Remote Desktop redirection. The UI and the README say so.
   the key Explorer registered stays. Its key can't be Pause, PrintScreen or Delete (`valid_launch_hotkey`):
   Windows' own shortcut-key field refuses them. For `RegisterHotKey`, Ctrl+…+Pause is registered as Break
   (`hotkey::vk_of`: `VK_CANCEL`, the key Ctrl turns Pause into).
-- **Start with Windows** (`win/src/autostart.rs`): a value under `HKCU\…\Run`.
+- **Start with Windows** (`win/src/autostart.rs`): unpackaged installs use a value under `HKCU\…\Run`; the first-run welcome enables it by default and Settings can toggle it later. MSIX startup is managed by Windows.
 - **Data folder** (`win/src/paths.rs`): `SNAPIX_DATA_DIR`, else next to a portable exe when that folder is
   writable and not installed by the setup exe (its uninstaller sits next to the exe), else `%APPDATA%\Snapix`
   (also for the MSI, and for an MSIX package, where Windows redirects it). `settings.toml` is read tolerantly: an invalid key keeps only its own

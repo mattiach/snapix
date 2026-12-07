@@ -1,4 +1,4 @@
-//! Start with Windows, portable build: a value under `HKCU\Software\Microsoft\Windows\
+//! Start with Windows, unpackaged builds: a value under `HKCU\Software\Microsoft\Windows\
 //! CurrentVersion\Run`. The MSIX package uses its manifest's `StartupTask` instead (registry writes
 //! of a packaged app are virtualised and would have no effect), so callers check `is_packaged`.
 

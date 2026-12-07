@@ -14,7 +14,7 @@ use winit::keyboard::ModifiersState;
 use winit::window::{Window, WindowId};
 
 pub enum Out {
-    /// Apply and save these settings; `autostart` = start with Windows (portable build).
+    /// Apply and save these settings; `autostart` = start with Windows (unpackaged builds).
     Save {
         settings: Settings,
         autostart: bool,
