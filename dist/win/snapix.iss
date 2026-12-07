@@ -14,7 +14,7 @@
 ; and uncomment SignTool/SignedUninstaller below. Sign target\release\snapix.exe the same way first.
 
 #define AppName "Snapix"
-#define AppVersion "1.3.75"
+#define AppVersion "1.3.76"
 #define AppExe "snapix.exe"
 ; the icon (made from assets\icon\snapix.png by the build): setup and shortcuts use it
 #define IconSrc AddBackslash(SourcePath) + "..\..\target\release\snapix.ico"

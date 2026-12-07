@@ -7,9 +7,7 @@ Issues and pull requests are welcome. How the code is organised: [ARCHITECTURE.m
 - Windows 11 x64 and a DirectX 12 adapter.
 - Rust 1.97.1, pinned in `rust-toolchain.toml`: `rustup` installs it on the first build.
 - Python 3 for `THIRD-PARTY-NOTICES.txt`.
-- Optional: [Inno Setup 6](https://jrsoftware.org/isinfo.php) for the setup exe, WiX 5 for the MSI (`winget install --id Microsoft.DotNet.SDK.8 --exact`, then
-  `dotnet tool install --global wix --version 5.0.2`; `scripts\release.ps1` adds the WixToolset.UI extension for the MSI's wizard). The .NET CLI sends usage telemetry by default; set
-  `DOTNET_CLI_TELEMETRY_OPTOUT=1` to turn it off.
+- Optional: [Inno Setup 6](https://jrsoftware.org/isinfo.php) for the setup exe, [WiX Toolset 3.14.1](https://github.com/wixtoolset/wix3/releases) for the MSI (`winget install --id WiXToolset.WiXToolset --exact`). No .NET SDK or global .NET tool is needed.
 
 Snapix is Windows-only.
 
@@ -20,6 +18,7 @@ Snapix is Windows-only.
 | `cargo run -p snapix` | Debug build, started in the notification area |
 | `cargo build --release -p snapix` | `target\release\snapix.exe` (portable) |
 | `iscc dist\win\snapix.iss` | Setup exe in `target\installer`, after the release build |
+| `powershell -ExecutionPolicy Bypass -File scripts\build_msi.ps1 -Version 1.3.76` | MSI in `target\installer`, using the existing release exe |
 | `powershell -ExecutionPolicy Bypass -File scripts\release.ps1 <version>` | Setup exe and MSI in `target\installer` (see below) |
 
 A second start forwards its command to the running instance:
@@ -101,11 +100,16 @@ powershell -STA -ExecutionPolicy Bypass -File scripts\overlay_check.ps1
 
 ## New version
 
-`powershell -ExecutionPolicy Bypass -File scripts\release.ps1 1.2.0` sets the version in `Cargo.toml` and
-`dist\win\snapix.iss`, builds `snapix.exe`, regenerates `THIRD-PARTY-NOTICES.txt` and writes to
-`target\installer`: `snapix-1.2.0-setup-x64.exe` if Inno Setup 6 is installed, `snapix-1.2.0-x64.msi`
-(`dist\win\snapix.wxs`) if WiX 5 is. The portable build is `target\release\snapix.exe` itself. Everything stays on your machine: the script publishes nothing. Running it with the current version leaves
-`Cargo.toml` as it is, so it is also the way to test the whole pipeline.
+`powershell -ExecutionPolicy Bypass -File scripts\release.ps1 -Version 1.2.0` sets the version in
+`Cargo.toml` and `dist\win\snapix.iss`, builds `snapix.exe`, regenerates `THIRD-PARTY-NOTICES.txt` and
+writes available installers to `target\installer`. Install WiX Toolset 3.14.1 once with
+`winget install --id WiXToolset.WiXToolset --exact` to generate the MSI. The portable build is
+`target\release\snapix.exe` itself. Everything stays on your machine: the script publishes nothing.
+
+To generate just the MSI from an already-built release exe, run
+`powershell -ExecutionPolicy Bypass -File scripts\build_msi.ps1 -Version 1.3.76`. This only needs
+`target\release\snapix.exe` and WiX 3.14.1 (`candle.exe`, `light.exe`, and the bundled UI extension);
+it does not rebuild Snapix or regenerate the third-party notices.
 
 Nothing is signed. To ship a signed exe inside the installers, sign `target\release\snapix.exe` before they are
 built; signing the setup exe itself: see the comments at the top of `dist\win\snapix.iss`.
@@ -113,7 +117,6 @@ built; signing the setup exe itself: see the comments at the top of `dist\win\sn
 Check an MSI without installing it:
 
 ```
-wix msi validate target\installer\snapix-1.2.0-x64.msi
 msiexec /a target\installer\snapix-1.2.0-x64.msi /qn TARGETDIR="%TEMP%\snapix-msi"
 ```
 

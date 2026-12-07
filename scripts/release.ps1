@@ -1,6 +1,6 @@
 # Build a release locally: set the version in Cargo.toml and the installer script, build snapix.exe,
 # regenerate THIRD-PARTY-NOTICES.txt and build the installers: the setup exe with Inno Setup 6, the MSI
-# with WiX 5 (`dotnet tool install --global wix --version 5.0.2`); each is skipped if its tool is
+# with WiX 3.14 command-line tools (winget install --id WiXToolset.WiXToolset --exact); each is skipped if its tool is
 # missing. Nothing is published.
 #   powershell -ExecutionPolicy Bypass -File scripts\release.ps1 1.2.0
 param([Parameter(Mandatory = $true)][string]$Version)
@@ -21,10 +21,6 @@ function Set-Line([string]$file, [string]$pattern, [string]$line) {
 Set-Line 'Cargo.toml' '^version = "[^"]*"' "version = `"$Version`""
 Set-Line 'dist\win\snapix.iss' '^#define AppVersion "[^"]*"' "#define AppVersion `"$Version`""
 
-# the WiX tool lives in %USERPROFILE%\.dotnet\tools, missing from terminals opened before it was installed
-$tools = Join-Path $env:USERPROFILE '.dotnet\tools'
-if ((Test-Path "$tools\wix.exe") -and -not (Get-Command wix -ErrorAction SilentlyContinue)) { $env:Path += ";$tools" }
-
 Push-Location $root
 try {
     cargo build --release -p snapix
@@ -41,22 +37,12 @@ try {
     } else {
         Write-Host 'Inno Setup 6 not found: no setup exe'
     }
-    if (Get-Command wix -ErrorAction SilentlyContinue) {
-        # the MSI's wizard (WixUI) and its licence page, an RTF made from LICENSE.md
-        if (-not ((wix extension list -g) -match 'WixToolset.UI.wixext 5.0.2')) {
-            wix extension add -g WixToolset.UI.wixext/5.0.2
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        }
-        $rtf = 'target\release\License.rtf'
-        $body = ([IO.File]::ReadAllText((Join-Path $root 'LICENSE.md')) -replace '\\', '\\' -replace '\{', '\{' -replace '\}', '\}').Trim() -replace '\r?\n', "\par`n"
-        [IO.File]::WriteAllText((Join-Path $root $rtf), "{\rtf1\ansi\deff0{\fonttbl{\f0 Segoe UI;}}\f0\fs18 $body\par}", [Text.Encoding]::ASCII)
-        $msi = "target\installer\snapix-$Version-x64.msi"
-        wix build dist\win\snapix.wxs -arch x64 -ext WixToolset.UI.wixext -d "Version=$Version" -d "LicenseRtf=$rtf" -o $msi
+    if ((Get-Command candle.exe -ErrorAction SilentlyContinue) -or (Test-Path "${env:ProgramFiles(x86)}\WiX Toolset v3.14\bin\candle.exe")) {
+        & (Join-Path $root 'scripts\build_msi.ps1') -Version $Version
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        Remove-Item target\installer\*.wixpdb -ErrorAction SilentlyContinue
-        $built += $msi
+        $built += "target\installer\snapix-$Version-x64.msi"
     } else {
-        Write-Host 'WiX not found (dotnet tool install --global wix --version 5.0.2): no MSI'
+        Write-Host 'WiX 3 not found (winget install --id WiXToolset.WiXToolset --exact): no MSI'
     }
     Write-Host "Snapix ${Version}: $($built -join ', ')"
     Write-Host "Changed: Cargo.toml, Cargo.lock, dist\win\snapix.iss, THIRD-PARTY-NOTICES.txt"
