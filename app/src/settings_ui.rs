@@ -41,6 +41,7 @@ pub struct SettingsWindow {
     /// The result of the last Save: (text, is an error).
     message: Option<(String, bool)>,
     out: Option<Out>,
+    section: usize,
 }
 
 const ERROR: egui::Color32 = egui::Color32::from_rgb(0xE0, 0x70, 0x60);
@@ -92,8 +93,8 @@ impl SettingsWindow {
     ) -> Result<SettingsWindow, String> {
         let attrs = Window::default_attributes()
             .with_title(t("settings-title"))
-            .with_inner_size(LogicalSize::new(600.0, 680.0))
-            .with_min_inner_size(LogicalSize::new(560.0, 520.0))
+            .with_inner_size(LogicalSize::new(600.0, 350.0))
+            .with_min_inner_size(LogicalSize::new(560.0, 350.0))
             .with_visible(false);
         let window = Arc::new(el.create_window(attrs).map_err(|e| format!("settings window: {e}"))?);
         let surface = gpu
@@ -137,6 +138,7 @@ impl SettingsWindow {
             mods: ModifiersState::empty(),
             message: None,
             out: None,
+            section: 0,
         };
         w.paint(gpu);
         w.window.set_visible(true);
@@ -222,7 +224,11 @@ impl SettingsWindow {
         let ctx = painter.ctx.clone();
         let packaged = snapix_win::paths::is_packaged();
         let full = ctx.run_ui(raw, |ui| {
-            egui::CentralPanel::default().show(ui, |ui| self.ui(ui, packaged));
+            egui::CentralPanel::default()
+                .frame(
+                    egui::Frame::central_panel(&ctx.style_of(egui::Theme::Dark)).inner_margin(egui::Margin::same(12)),
+                )
+                .show(ui, |ui| self.ui(ui, packaged));
         });
         self.egui
             .handle_platform_output(&self.window, full.platform_output.clone());
@@ -247,14 +253,36 @@ impl SettingsWindow {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, packaged: bool) {
+        ui.spacing_mut().item_spacing = egui::vec2(8.0, 6.0);
         ui.heading(t("settings-title"));
+        ui.add_space(4.0);
+        ui.horizontal_wrapped(|ui| {
+            for (index, id) in [
+                "settings-section-general",
+                "settings-section-shortcuts",
+                "settings-section-capture",
+                "settings-section-saving",
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                if ui.selectable_label(self.section == index, t(id)).clicked() {
+                    self.section = index;
+                }
+            }
+        });
+        ui.separator();
         let problem = shortcut_problem(&self.capture, &self.repeat, &self.launch);
-        let footer = 64.0;
+        let footer = 52.0;
         egui::ScrollArea::vertical()
             .max_height((ui.available_height() - footer).max(80.0))
-            .auto_shrink([false, true])
-            .show(ui, |ui| self.sections(ui, packaged, problem.as_deref()));
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                ui.add_space(6.0);
+                self.sections(ui, packaged, problem.as_deref(), self.section);
+            });
         ui.separator();
+        ui.add_space(4.0);
         ui.horizontal(|ui| {
             let ok = problem.is_none() && !self.recording();
             if ui.add_enabled(ok, crate::style::primary(t("settings-save"))).clicked() {
@@ -280,139 +308,143 @@ impl SettingsWindow {
         });
     }
 
-    fn sections(&mut self, ui: &mut egui::Ui, packaged: bool, problem: Option<&str>) {
-        let grid = |id: &str| egui::Grid::new(id.to_string()).num_columns(2).spacing([16.0, 10.0]);
+    fn sections(&mut self, ui: &mut egui::Ui, packaged: bool, problem: Option<&str>, active: usize) {
+        let grid = |id: &str| egui::Grid::new(id.to_string()).num_columns(2).spacing([16.0, 8.0]);
         // General first: the language is the first thing someone looks for
-        section(ui, "settings-section-general");
-        grid("general").show(ui, |ui| {
-            ui.label(t("settings-language"));
-            egui::ComboBox::from_id_salt("language")
-                .selected_text(language_name(&self.draft.language))
-                .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut self.draft.language, "system".into(), language_name("system"))
-                        .on_hover_cursor(egui::CursorIcon::PointingHand);
-                    for (code, name) in crate::i18n::names() {
-                        ui.selectable_value(&mut self.draft.language, code.to_string(), name)
+        if active == 0 {
+            grid("general").show(ui, |ui| {
+                ui.label(t("settings-language"));
+                egui::ComboBox::from_id_salt("language")
+                    .selected_text(language_name(&self.draft.language))
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(&mut self.draft.language, "system".into(), language_name("system"))
                             .on_hover_cursor(egui::CursorIcon::PointingHand);
-                    }
-                })
-                .response
-                .on_hover_cursor(egui::CursorIcon::PointingHand);
-            ui.end_row();
-
-            ui.label(t("settings-notifications"));
-            ui.checkbox(&mut self.draft.notifications, t("settings-notifications-done"))
-                .on_hover_cursor(egui::CursorIcon::PointingHand);
-            ui.end_row();
-
-            ui.label(t("settings-startup"));
-            if packaged {
-                ui.label(egui::RichText::new(t("settings-startup-packaged")).small());
-            } else {
-                ui.vertical(|ui| {
-                    ui.checkbox(&mut self.autostart, t("settings-startup-portable"))
-                        .on_hover_cursor(egui::CursorIcon::PointingHand);
-                    note(ui, "settings-startup-note");
-                });
-            }
-            ui.end_row();
-        });
-
-        section(ui, "settings-section-shortcuts");
-        grid("shortcuts").show(ui, |ui| {
-            ui.label(t("settings-hotkey"));
-            ui.vertical(|ui| {
-                self.shortcut_row(ui, 0);
-                if self.capture.value.is_none() {
-                    note(ui, "settings-hotkey-none-note");
-                }
-                if ui
-                    .link(t("settings-free-printscreen"))
-                    .on_hover_text(t("settings-free-printscreen-tip"))
-                    .clicked()
-                {
-                    snapix_win::autostart::open_settings_page("ms-settings:easeofaccess-keyboard");
-                }
-            });
-            ui.end_row();
-
-            ui.label(t("settings-repeat"));
-            self.shortcut_row(ui, 1);
-            ui.end_row();
-
-            if !packaged {
-                ui.label(t("settings-launch"));
-                ui.vertical(|ui| {
-                    self.shortcut_row(ui, 2);
-                    note(ui, "settings-launch-note");
-                });
+                        for (code, name) in crate::i18n::names() {
+                            ui.selectable_value(&mut self.draft.language, code.to_string(), name)
+                                .on_hover_cursor(egui::CursorIcon::PointingHand);
+                        }
+                    })
+                    .response
+                    .on_hover_cursor(egui::CursorIcon::PointingHand);
                 ui.end_row();
-            }
-        });
-        if let Some(p) = problem {
-            ui.colored_label(ERROR, p);
+
+                ui.label(t("settings-notifications"));
+                ui.checkbox(&mut self.draft.notifications, t("settings-notifications-done"))
+                    .on_hover_cursor(egui::CursorIcon::PointingHand);
+                ui.end_row();
+
+                ui.label(t("settings-startup"));
+                if packaged {
+                    ui.label(egui::RichText::new(t("settings-startup-packaged")).small());
+                } else {
+                    ui.vertical(|ui| {
+                        ui.checkbox(&mut self.autostart, t("settings-startup-portable"))
+                            .on_hover_cursor(egui::CursorIcon::PointingHand);
+                        note(ui, "settings-startup-note");
+                    });
+                }
+                ui.end_row();
+            });
         }
 
-        section(ui, "settings-section-capture");
-        grid("capture").show(ui, |ui| {
-            ui.label(t("settings-after"));
-            egui::ComboBox::from_id_salt("after")
-                .selected_text(after_name(self.draft.after_capture))
-                .show_ui(ui, |ui| {
-                    for a in AfterCapture::ALL {
-                        ui.selectable_value(&mut self.draft.after_capture, *a, after_name(*a))
-                            .on_hover_cursor(egui::CursorIcon::PointingHand);
+        if active == 1 {
+            grid("shortcuts").show(ui, |ui| {
+                ui.label(t("settings-hotkey"));
+                ui.vertical(|ui| {
+                    self.shortcut_row(ui, 0);
+                    if self.capture.value.is_none() {
+                        note(ui, "settings-hotkey-none-note");
                     }
-                })
-                .response
-                .on_hover_cursor(egui::CursorIcon::PointingHand);
-            ui.end_row();
-
-            ui.label(t("settings-cursor"));
-            ui.checkbox(&mut self.draft.capture_cursor, t("settings-cursor-include"))
-                .on_hover_cursor(egui::CursorIcon::PointingHand);
-            ui.end_row();
-        });
-
-        section(ui, "settings-section-saving");
-        grid("saving").show(ui, |ui| {
-            ui.label(t("settings-folder"));
-            ui.vertical(|ui| {
-                let shown = if self.draft.save_folder.is_empty() {
-                    t("settings-folder-default")
-                } else {
-                    self.draft.save_folder.clone()
-                };
-                ui.add(egui::Label::new(egui::RichText::new(shown).small()).wrap());
-                ui.horizontal(|ui| {
-                    if ui.button(t("settings-folder-choose")).clicked() {
-                        self.out = Some(Out::ChooseFolder);
-                    }
-                    if !self.draft.save_folder.is_empty() && ui.button(t("settings-folder-reset")).clicked() {
-                        self.draft.save_folder.clear();
+                    if ui
+                        .link(t("settings-free-printscreen"))
+                        .on_hover_text(t("settings-free-printscreen-tip"))
+                        .clicked()
+                    {
+                        snapix_win::autostart::open_settings_page("ms-settings:easeofaccess-keyboard");
                     }
                 });
+                ui.end_row();
+
+                ui.label(t("settings-repeat"));
+                self.shortcut_row(ui, 1);
+                ui.end_row();
+
+                if !packaged {
+                    ui.label(t("settings-launch"));
+                    ui.vertical(|ui| {
+                        self.shortcut_row(ui, 2);
+                        note(ui, "settings-launch-note");
+                    });
+                    ui.end_row();
+                }
             });
-            ui.end_row();
+            if let Some(p) = problem {
+                ui.colored_label(ERROR, p);
+            }
+        }
 
-            ui.label(t("settings-format"));
-            egui::ComboBox::from_id_salt("format")
-                .selected_text(self.draft.save_format.name())
-                .show_ui(ui, |ui| {
-                    for f in ExportFormat::ALL {
-                        ui.selectable_value(&mut self.draft.save_format, *f, f.name())
-                            .on_hover_cursor(egui::CursorIcon::PointingHand);
-                    }
-                })
-                .response
-                .on_hover_cursor(egui::CursorIcon::PointingHand);
-            ui.end_row();
+        if active == 2 {
+            grid("capture").show(ui, |ui| {
+                ui.label(t("settings-after"));
+                egui::ComboBox::from_id_salt("after")
+                    .selected_text(after_name(self.draft.after_capture))
+                    .show_ui(ui, |ui| {
+                        for a in AfterCapture::ALL {
+                            ui.selectable_value(&mut self.draft.after_capture, *a, after_name(*a))
+                                .on_hover_cursor(egui::CursorIcon::PointingHand);
+                        }
+                    })
+                    .response
+                    .on_hover_cursor(egui::CursorIcon::PointingHand);
+                ui.end_row();
 
-            ui.label(t("settings-jpeg"));
-            ui.add(egui::Slider::new(&mut self.draft.jpeg_quality, 1..=100).suffix(" %"))
-                .on_hover_cursor(egui::CursorIcon::PointingHand);
-            ui.end_row();
-        });
+                ui.label(t("settings-cursor"));
+                ui.checkbox(&mut self.draft.capture_cursor, t("settings-cursor-include"))
+                    .on_hover_cursor(egui::CursorIcon::PointingHand);
+                ui.end_row();
+            });
+        }
+
+        if active == 3 {
+            grid("saving").show(ui, |ui| {
+                ui.label(t("settings-folder"));
+                ui.vertical(|ui| {
+                    let shown = if self.draft.save_folder.is_empty() {
+                        t("settings-folder-default")
+                    } else {
+                        self.draft.save_folder.clone()
+                    };
+                    ui.add(egui::Label::new(egui::RichText::new(shown).small()).wrap());
+                    ui.horizontal(|ui| {
+                        if ui.button(t("settings-folder-choose")).clicked() {
+                            self.out = Some(Out::ChooseFolder);
+                        }
+                        if !self.draft.save_folder.is_empty() && ui.button(t("settings-folder-reset")).clicked() {
+                            self.draft.save_folder.clear();
+                        }
+                    });
+                });
+                ui.end_row();
+
+                ui.label(t("settings-format"));
+                egui::ComboBox::from_id_salt("format")
+                    .selected_text(self.draft.save_format.name())
+                    .show_ui(ui, |ui| {
+                        for f in ExportFormat::ALL {
+                            ui.selectable_value(&mut self.draft.save_format, *f, f.name())
+                                .on_hover_cursor(egui::CursorIcon::PointingHand);
+                        }
+                    })
+                    .response
+                    .on_hover_cursor(egui::CursorIcon::PointingHand);
+                ui.end_row();
+
+                ui.label(t("settings-jpeg"));
+                ui.add(egui::Slider::new(&mut self.draft.jpeg_quality, 1..=100).suffix(" %"))
+                    .on_hover_cursor(egui::CursorIcon::PointingHand);
+                ui.end_row();
+            });
+        }
     }
 
     pub fn close(mut self, gpu: &Gpu) {
@@ -421,12 +453,6 @@ impl SettingsWindow {
         }
         self.window.set_visible(false);
     }
-}
-
-fn section(ui: &mut egui::Ui, id: &str) {
-    ui.add_space(10.0);
-    ui.label(egui::RichText::new(t(id)).strong().size(15.0));
-    ui.separator();
 }
 
 fn note(ui: &mut egui::Ui, id: &str) {
