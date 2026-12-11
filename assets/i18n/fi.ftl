@@ -155,11 +155,12 @@ error-insert-image = Kuvaa ei voitu avata.
 button-cancel = Peruuta
 
 editor-mode-edit = Muokkaa
-editor-mode-beauty = Kaunista
+editor-mode-beauty = Beautify
 beauty-tip = Tausta, reunus, varjo ja kehys kuvakaappauksen ympärille
 beauty-title = Kaunista
 beauty-enabled = Käytä kopioitaessa ja tallennettaessa
 beauty-off-note = Pois: Kopioi ja Tallenna käyttävät tavallista kuvakaappausta.
+beauty-on-note = Käytössä: Kopioi ja Tallenna käyttävät Beautify-tyyliä.
 beauty-auto = Automaattinen tyyli
 beauty-auto-tip = Kuvakaappauksen väreihin sopiva tausta
 beauty-background = Tausta

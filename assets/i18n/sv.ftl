@@ -155,11 +155,12 @@ error-insert-image = Bilden kunde inte öppnas.
 button-cancel = Avbryt
 
 editor-mode-edit = Redigera
-editor-mode-beauty = Försköna
+editor-mode-beauty = Beautify
 beauty-tip = Bakgrund, marginal, skugga och ram runt skärmbilden
 beauty-title = Försköna
 beauty-enabled = Använd vid kopiering och sparande
 beauty-off-note = Av: Kopiera och Spara använder den vanliga skärmbilden.
+beauty-on-note = På: Kopiera och Spara använder Beautify.
 beauty-auto = Automatisk stil
 beauty-auto-tip = En bakgrund som matchar skärmbildens färger
 beauty-background = Bakgrund

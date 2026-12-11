@@ -155,11 +155,12 @@ error-insert-image = Attēlu neizdevās atvērt.
 button-cancel = Atcelt
 
 editor-mode-edit = Rediģēt
-editor-mode-beauty = Uzlabot izskatu
+editor-mode-beauty = Beautify
 beauty-tip = Fons, atkāpe, ēna un rāmis ap ekrānuzņēmumu
 beauty-title = Uzlabot izskatu
 beauty-enabled = Lietot, kopējot un saglabājot
 beauty-off-note = Izslēgts: Kopēt un Saglabāt izmanto parasto ekrānuzņēmumu.
+beauty-on-note = Ieslēgts: Kopēt un Saglabāt lieto Beautify.
 beauty-auto = Automātisks stils
 beauty-auto-tip = Ekrānuzņēmuma krāsām piemērots fons
 beauty-background = Fons

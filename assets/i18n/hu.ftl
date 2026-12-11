@@ -155,11 +155,12 @@ error-insert-image = A képet nem sikerült megnyitni.
 button-cancel = Mégse
 
 editor-mode-edit = Szerkesztés
-editor-mode-beauty = Szépítés
+editor-mode-beauty = Beautify
 beauty-tip = Háttér, margó, árnyék és keret a képernyőkép körül
 beauty-title = Szépítés
 beauty-enabled = Alkalmazás másoláskor és mentéskor
 beauty-off-note = Kikapcsolva: a Másolás és a Mentés az egyszerű képernyőképet használja.
+beauty-on-note = Bekapcsolva: a Másolás és a Mentés alkalmazza a Beautifyt.
 beauty-auto = Automatikus stílus
 beauty-auto-tip = A képernyőkép színeihez illő háttér
 beauty-background = Háttér

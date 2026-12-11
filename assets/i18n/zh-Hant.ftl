@@ -155,11 +155,12 @@ error-insert-image = 無法開啟圖片。
 button-cancel = 取消
 
 editor-mode-edit = 編輯
-editor-mode-beauty = 美化
+editor-mode-beauty = Beautify
 beauty-tip = 螢幕擷取畫面周圍的背景、邊距、陰影和框線
 beauty-title = 美化
 beauty-enabled = 複製和儲存時套用
 beauty-off-note = 關閉:複製和儲存使用原始的螢幕擷取畫面。
+beauty-on-note = 開啟：複製和儲存時會套用 Beautify。
 beauty-auto = 自動樣式
 beauty-auto-tip = 與螢幕擷取畫面色彩相配的背景
 beauty-background = 背景

@@ -155,11 +155,12 @@ error-insert-image = De afbeelding kon niet worden geopend.
 button-cancel = Annuleren
 
 editor-mode-edit = Bewerken
-editor-mode-beauty = Verfraaien
+editor-mode-beauty = Beautify
 beauty-tip = Achtergrond, marge, schaduw en kader rond de schermafbeelding
 beauty-title = Verfraaien
 beauty-enabled = Toepassen bij kopiëren en opslaan
 beauty-off-note = Uit: Kopiëren en Opslaan gebruiken de gewone schermafbeelding.
+beauty-on-note = Aan: Kopiëren en Opslaan passen Beautify toe.
 beauty-auto = Automatische stijl
 beauty-auto-tip = Een achtergrond die past bij de kleuren van de schermafbeelding
 beauty-background = Achtergrond

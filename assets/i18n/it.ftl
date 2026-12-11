@@ -155,11 +155,12 @@ error-insert-image = Non è stato possibile aprire l'immagine.
 button-cancel = Annulla
 
 editor-mode-edit = Modifica
-editor-mode-beauty = Abbellisci
+editor-mode-beauty = Beautify
 beauty-tip = Sfondo, margini, ombra e cornice intorno allo screenshot
 beauty-title = Abbellisci
 beauty-enabled = Applica quando copi e salvi
 beauty-off-note = Disattivato: Copia e Salva usano lo screenshot semplice.
+beauty-on-note = Attivo: Copia e Salva applicano Beautify.
 beauty-auto = Stile automatico
 beauty-auto-tip = Uno sfondo intonato ai colori dello screenshot
 beauty-background = Sfondo

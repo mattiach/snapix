@@ -155,11 +155,12 @@ error-insert-image = เปิดรูปภาพไม่ได้
 button-cancel = ยกเลิก
 
 editor-mode-edit = แก้ไข
-editor-mode-beauty = ตกแต่ง
+editor-mode-beauty = Beautify
 beauty-tip = พื้นหลัง ระยะขอบ เงา และกรอบรอบภาพหน้าจอ
 beauty-title = ตกแต่ง
 beauty-enabled = ใช้เมื่อคัดลอกและบันทึก
 beauty-off-note = ปิด: คัดลอกและบันทึกจะใช้ภาพหน้าจอธรรมดา
+beauty-on-note = เปิด: คัดลอกและบันทึกจะใช้ Beautify
 beauty-auto = สไตล์อัตโนมัติ
 beauty-auto-tip = พื้นหลังที่เข้ากับสีของภาพหน้าจอ
 beauty-background = พื้นหลัง

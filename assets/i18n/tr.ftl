@@ -155,11 +155,12 @@ error-insert-image = Görüntü açılamadı.
 button-cancel = İptal
 
 editor-mode-edit = Düzenle
-editor-mode-beauty = Güzelleştir
+editor-mode-beauty = Beautify
 beauty-tip = Ekran görüntüsünün çevresine arka plan, kenar boşluğu, gölge ve çerçeve
 beauty-title = Güzelleştir
 beauty-enabled = Kopyalarken ve kaydederken uygula
 beauty-off-note = Kapalı: Kopyala ve Kaydet düz ekran görüntüsünü kullanır.
+beauty-on-note = Açık: Kopyala ve Kaydet Beautify uygular.
 beauty-auto = Otomatik stil
 beauty-auto-tip = Ekran görüntüsünün renklerine uyan bir arka plan
 beauty-background = Arka plan

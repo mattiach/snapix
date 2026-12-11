@@ -155,11 +155,12 @@ error-insert-image = Δεν ήταν δυνατό το άνοιγμα της ε�
 button-cancel = Άκυρο
 
 editor-mode-edit = Επεξεργασία
-editor-mode-beauty = Ωραιοποίηση
+editor-mode-beauty = Beautify
 beauty-tip = Φόντο, περιθώριο, σκιά και πλαίσιο γύρω από το στιγμιότυπο
 beauty-title = Ωραιοποίηση
 beauty-enabled = Εφαρμογή κατά την αντιγραφή και την αποθήκευση
 beauty-off-note = Ανενεργό: η Αντιγραφή και η Αποθήκευση χρησιμοποιούν το απλό στιγμιότυπο.
+beauty-on-note = Ενεργό: Η Αντιγραφή και η Αποθήκευση εφαρμόζουν το Beautify.
 beauty-auto = Αυτόματο στυλ
 beauty-auto-tip = Φόντο που ταιριάζει με τα χρώματα του στιγμιότυπου
 beauty-background = Φόντο

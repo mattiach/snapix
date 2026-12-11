@@ -155,11 +155,12 @@ error-insert-image = Imaginea nu a putut fi deschisă.
 button-cancel = Anulare
 
 editor-mode-edit = Editare
-editor-mode-beauty = Înfrumusețează
+editor-mode-beauty = Beautify
 beauty-tip = Fundal, margine, umbră și cadru în jurul capturii
 beauty-title = Înfrumusețează
 beauty-enabled = Aplică la copiere și salvare
 beauty-off-note = Dezactivat: Copiere și Salvare folosesc captura simplă.
+beauty-on-note = Activat: Copiere și Salvare aplică Beautify.
 beauty-auto = Stil automat
 beauty-auto-tip = Un fundal potrivit culorilor capturii
 beauty-background = Fundal

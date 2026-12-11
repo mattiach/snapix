@@ -155,11 +155,12 @@ error-insert-image = 画像を開けませんでした。
 button-cancel = キャンセル
 
 editor-mode-edit = 編集
-editor-mode-beauty = 装飾
+editor-mode-beauty = Beautify
 beauty-tip = スクリーンショットの周りの背景、余白、影、枠
 beauty-title = 装飾
 beauty-enabled = コピーと保存のときに適用
 beauty-off-note = オフ: コピーと保存では通常のスクリーンショットを使います。
+beauty-on-note = オン: コピーと保存にBeautifyを適用します。
 beauty-auto = 自動スタイル
 beauty-auto-tip = スクリーンショットの色に合わせた背景
 beauty-background = 背景

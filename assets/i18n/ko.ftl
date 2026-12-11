@@ -155,11 +155,12 @@ error-insert-image = 이미지를 열 수 없습니다.
 button-cancel = 취소
 
 editor-mode-edit = 편집
-editor-mode-beauty = 꾸미기
+editor-mode-beauty = Beautify
 beauty-tip = 스크린샷 주위의 배경, 여백, 그림자, 테두리
 beauty-title = 꾸미기
 beauty-enabled = 복사 및 저장 시 적용
 beauty-off-note = 꺼짐: 복사와 저장은 일반 스크린샷을 사용합니다.
+beauty-on-note = 켜짐: 복사 및 저장 시 Beautify가 적용됩니다.
 beauty-auto = 자동 스타일
 beauty-auto-tip = 스크린샷 색상에 맞춘 배경
 beauty-background = 배경

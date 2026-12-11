@@ -155,11 +155,12 @@ error-insert-image = Pilti ei saanud avada.
 button-cancel = Loobu
 
 editor-mode-edit = Muuda
-editor-mode-beauty = Kaunista
+editor-mode-beauty = Beautify
 beauty-tip = Taust, veeris, vari ja raam kuvatõmmise ümber
 beauty-title = Kaunista
 beauty-enabled = Rakenda kopeerimisel ja salvestamisel
 beauty-off-note = Väljas: Kopeeri ja Salvesta kasutavad tavalist kuvatõmmist.
+beauty-on-note = Sees: Kopeeri ja Salvesta rakendavad Beautifyt.
 beauty-auto = Automaatne stiil
 beauty-auto-tip = Kuvatõmmise värvidega sobiv taust
 beauty-background = Taust

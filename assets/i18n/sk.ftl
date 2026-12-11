@@ -155,11 +155,12 @@ error-insert-image = Obrázok sa nepodarilo otvoriť.
 button-cancel = Zrušiť
 
 editor-mode-edit = Úpravy
-editor-mode-beauty = Skrášliť
+editor-mode-beauty = Beautify
 beauty-tip = Pozadie, okraj, tieň a rámik okolo snímky obrazovky
 beauty-title = Skrášliť
 beauty-enabled = Použiť pri kopírovaní a ukladaní
 beauty-off-note = Vypnuté: Kopírovať a Uložiť použijú obyčajnú snímku obrazovky.
+beauty-on-note = Zapnuté: Kopírovať a Uložiť použijú Beautify.
 beauty-auto = Automatický štýl
 beauty-auto-tip = Pozadie zladené s farbami snímky obrazovky
 beauty-background = Pozadie

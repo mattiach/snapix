@@ -155,11 +155,12 @@ error-insert-image = Изображението не можа да бъде от
 button-cancel = Отказ
 
 editor-mode-edit = Редактиране
-editor-mode-beauty = Разкрасяване
+editor-mode-beauty = Beautify
 beauty-tip = Фон, отстъп, сянка и рамка около екранната снимка
 beauty-title = Разкрасяване
 beauty-enabled = Прилагай при копиране и запазване
 beauty-off-note = Изключено: Копиране и Запазване използват обикновената екранна снимка.
+beauty-on-note = Включено: Копиране и Запазване прилагат Beautify.
 beauty-auto = Автоматичен стил
 beauty-auto-tip = Фон, съобразен с цветовете на екранната снимка
 beauty-background = Фон

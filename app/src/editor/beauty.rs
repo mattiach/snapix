@@ -249,6 +249,12 @@ impl Beauty {
                     });
                 if !self.enabled {
                     ui.label(egui::RichText::new(t("beauty-off-note")).small().weak());
+                } else {
+                    ui.label(
+                        egui::RichText::new(t("beauty-on-note"))
+                            .small()
+                            .color(crate::style::ACCENT),
+                    );
                 }
                 egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| {
                     // sliders use the room there is (the label is beside them)

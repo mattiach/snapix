@@ -155,11 +155,12 @@ error-insert-image = Paveikslėlio nepavyko atidaryti.
 button-cancel = Atšaukti
 
 editor-mode-edit = Redaguoti
-editor-mode-beauty = Pagražinti
+editor-mode-beauty = Beautify
 beauty-tip = Fonas, paraštė, šešėlis ir rėmelis aplink ekrano kopiją
 beauty-title = Pagražinti
 beauty-enabled = Taikyti kopijuojant ir įrašant
 beauty-off-note = Išjungta: Kopijuoti ir Įrašyti naudoja paprastą ekrano kopiją.
+beauty-on-note = Įjungta: Kopijuoti ir Įrašyti taiko „Beautify“.
 beauty-auto = Automatinis stilius
 beauty-auto-tip = Prie ekrano kopijos spalvų pritaikytas fonas
 beauty-background = Fonas

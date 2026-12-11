@@ -155,11 +155,12 @@ error-insert-image = No se pudo abrir la imagen.
 button-cancel = Cancelar
 
 editor-mode-edit = Editar
-editor-mode-beauty = Embellecer
+editor-mode-beauty = Beautify
 beauty-tip = Fondo, margen, sombra y marco alrededor de la captura
 beauty-title = Embellecer
 beauty-enabled = Aplicar al copiar y guardar
 beauty-off-note = Desactivado: Copiar y Guardar usan la captura sin cambios.
+beauty-on-note = Activado: Copiar y Guardar aplican Beautify.
 beauty-auto = Estilo automático
 beauty-auto-tip = Un fondo a juego con los colores de la captura
 beauty-background = Fondo

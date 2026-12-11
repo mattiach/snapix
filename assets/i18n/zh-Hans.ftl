@@ -155,11 +155,12 @@ error-insert-image = 无法打开图片。
 button-cancel = 取消
 
 editor-mode-edit = 编辑
-editor-mode-beauty = 美化
+editor-mode-beauty = Beautify
 beauty-tip = 截图周围的背景、边距、阴影和边框
 beauty-title = 美化
 beauty-enabled = 复制和保存时应用
 beauty-off-note = 关闭:复制和保存使用原始截图。
+beauty-on-note = 开启：复制和保存时会应用 Beautify。
 beauty-auto = 自动样式
 beauty-auto-tip = 与截图颜色相配的背景
 beauty-background = 背景

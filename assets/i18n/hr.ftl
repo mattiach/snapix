@@ -155,11 +155,12 @@ error-insert-image = Sliku nije moguće otvoriti.
 button-cancel = Odustani
 
 editor-mode-edit = Uređivanje
-editor-mode-beauty = Uljepšaj
+editor-mode-beauty = Beautify
 beauty-tip = Pozadina, margina, sjena i okvir oko snimke zaslona
 beauty-title = Uljepšaj
 beauty-enabled = Primijeni pri kopiranju i spremanju
 beauty-off-note = Isključeno: Kopiraj i Spremi koriste običnu snimku zaslona.
+beauty-on-note = Uključeno: Kopiraj i Spremi primjenjuju Beautify.
 beauty-auto = Automatski stil
 beauty-auto-tip = Pozadina usklađena s bojama snimke zaslona
 beauty-background = Pozadina

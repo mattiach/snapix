@@ -160,6 +160,7 @@ beauty-tip = Background, padding, shadow and frame around the screenshot
 beauty-title = Beautify
 beauty-enabled = Apply when copying and saving
 beauty-off-note = Off: Copy and Save use the plain screenshot.
+beauty-on-note = On: Copy and Save apply Beautify.
 beauty-auto = Auto-style
 beauty-auto-tip = A background matched to the screenshot's colours
 beauty-background = Background

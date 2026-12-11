@@ -155,11 +155,12 @@ error-insert-image = Billedet kunne ikke åbnes.
 button-cancel = Annuller
 
 editor-mode-edit = Rediger
-editor-mode-beauty = Forskøn
+editor-mode-beauty = Beautify
 beauty-tip = Baggrund, margen, skygge og ramme om skærmbilledet
 beauty-title = Forskøn
 beauty-enabled = Anvend ved kopiering og lagring
 beauty-off-note = Fra: Kopiér og Gem bruger det almindelige skærmbillede.
+beauty-on-note = Til: Kopiér og Gem anvender Beautify.
 beauty-auto = Automatisk stil
 beauty-auto-tip = En baggrund, der passer til skærmbilledets farver
 beauty-background = Baggrund

@@ -155,11 +155,12 @@ error-insert-image = Не удалось открыть изображение.
 button-cancel = Отмена
 
 editor-mode-edit = Правка
-editor-mode-beauty = Оформление
+editor-mode-beauty = Beautify
 beauty-tip = Фон, отступ, тень и рамка вокруг снимка экрана
 beauty-title = Оформление
 beauty-enabled = Применять при копировании и сохранении
 beauty-off-note = Выключено: «Копировать» и «Сохранить» используют обычный снимок экрана.
+beauty-on-note = Включено: «Копировать» и «Сохранить» применяют Beautify.
 beauty-auto = Автостиль
 beauty-auto-tip = Фон, подобранный под цвета снимка экрана
 beauty-background = Фон
