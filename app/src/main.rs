@@ -41,6 +41,17 @@ const MENU_REPEAT: u32 = 4;
 const MENU_DELAY: u32 = 100;
 const DELAYS: [u32; 3] = [3, 5, 10];
 
+/// Existing overlay windows remain valid when a display-change broadcast leaves monitor geometry
+/// unchanged. Exclusive-fullscreen games can generate these broadcasts during mode transitions.
+fn same_display_layout(a: &snapix_core::desktop::Desktop, b: &snapix_core::desktop::Desktop) -> bool {
+    a.monitors.len() == b.monitors.len()
+        && a.monitors.iter().all(|old| {
+            b.monitors.iter().any(|new| {
+                old.handle == new.handle && old.rect == new.rect && old.rotation == new.rotation
+            })
+        })
+}
+
 enum UserEvent {
     Host(HostEvent),
     Command(Command, &'static str),
@@ -611,14 +622,23 @@ impl ApplicationHandler<UserEvent> for App {
             UserEvent::Host(HostEvent::TrayActivate) => self.command(el, Command::Capture, "tray click"),
             UserEvent::Host(HostEvent::Quit) => self.command(el, Command::Quit, "Windows"),
             UserEvent::Host(HostEvent::DisplayChanged) => {
-                // the overlay windows no longer match the monitors: the capture is cancelled
-                if let (Some(s), Some(g)) = (self.session.take(), gpu::get()) {
-                    s.close(&g);
+                // Games using exclusive fullscreen can send WM_DISPLAYCHANGE during a mode
+                // transition even when the desktop layout has not changed. Only invalidate the
+                // frozen overlay when its monitor geometry actually differs from the current one.
+                let changed = self.session.as_ref().is_some_and(|s| {
+                    snapix_win::monitors::desktop()
+                        .map(|now| !same_display_layout(&s.shot.desktop, &now))
+                        .unwrap_or(true)
+                });
+                if changed {
+                    if let (Some(s), Some(g)) = (self.session.take(), gpu::get()) {
+                        s.close(&g);
+                    }
                     self.busy = false;
                     log::warn!("display configuration changed: capture cancelled");
                     self.notify("Snapix", &t("error-monitor-changed"), true);
                 } else {
-                    log::info!("display configuration changed");
+                    log::debug!("ignored display-change notification: monitor layout is unchanged");
                 }
             }
             UserEvent::GpuLost => {
