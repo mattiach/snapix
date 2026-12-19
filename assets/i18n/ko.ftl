@@ -206,7 +206,7 @@ ocr-none = 이미지에서 텍스트를 찾지 못했습니다.
 gpu-recovered = 그래픽 장치가 재설정되었습니다. Snapix가 복구되었고, 열려 있던 편집기는 작업을 유지했습니다.
 
 tray-settings = 설정…
-settings-title = Snapix 설정
+settings-title = 설정
 settings-language = 언어
 settings-language-system = Windows 언어
 settings-hotkey = 캡처 바로 가기 키
@@ -255,10 +255,11 @@ settings-launch-same = 닫힌 Snapix의 바로 가기 키는 다른 바로 가�
 settings-format = 자동 저장 형식
 settings-notifications = 알림
 settings-notifications-done = 스크린샷을 복사하거나 저장하면 알림
-settings-startup-note = 바로 가기 키는 Snapix가 실행 중일 때(알림 영역에 있을 때)만 작동합니다. Windows와 함께 시작하면 항상 준비됩니다.
+settings-startup-note = 빠른 캡처 단축키가 작동하도록 Snapix가 백그라운드에서 실행됩니다.
 
 ## First run
 welcome-title = Snapix에 오신 것을 환영합니다
+welcome-startup = Windows와 함께 Snapix를 시작할까요?
 welcome-heading = 세 단계로 끝나는 스크린샷
 welcome-intro = Snapix는 알림 영역에서 기다리다가 바로 가기 키를 누르면 스크린샷을 찍습니다.
 welcome-step-capture = 바로 가기 키를 누른 다음 영역을 드래그하거나 창 또는 화면을 클릭하세요.

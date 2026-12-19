@@ -1,6 +1,6 @@
 //! The first-run window: what Snapix does (three illustrated steps), the capture shortcut
-//! (recorded, PrintScreen by default, can be none) and start with Windows (on by default). Closing
-//! it in any way keeps what it shows: the defaults if nothing was changed.
+//! (recorded, PrintScreen by default, can be none) and the optional start with Windows.
+//! Closing keeps the choices shown.
 
 use crate::gpu::{Gpu, Painter, SURFACE_FORMAT};
 use crate::hotkey_ui::{Change, Recorder};
@@ -77,8 +77,7 @@ impl Welcome {
             egui,
             painter: Some(painter),
             capture: Recorder::new(capture),
-            // Snapix must be running for its shortcut to work: on unless the user says otherwise
-            autostart: true,
+            autostart: false,
             taken,
             mods: ModifiersState::empty(),
             out: None,
@@ -198,7 +197,7 @@ impl Welcome {
         if packaged {
             note(ui, "settings-startup-packaged");
         } else {
-            ui.checkbox(&mut self.autostart, t("settings-startup-portable"))
+            ui.checkbox(&mut self.autostart, t("welcome-startup"))
                 .on_hover_cursor(egui::CursorIcon::PointingHand);
             note(ui, "settings-startup-note");
         }

@@ -206,7 +206,7 @@ ocr-none = A képen nem található szöveg.
 gpu-recovered = A grafikus eszköz alaphelyzetbe állt. A Snapix helyreállt; a megnyitott szerkesztők megőrizték a munkájukat.
 
 tray-settings = Beállítások…
-settings-title = Snapix beállításai
+settings-title = Beállítások
 settings-language = Nyelv
 settings-language-system = Windows nyelve
 settings-hotkey = Rögzítés billentyűparancsa
@@ -255,10 +255,11 @@ settings-launch-same = A bezárt Snapix billentyűparancsának különböznie ke
 settings-format = Az automatikus mentések formátuma
 settings-notifications = Értesítések
 settings-notifications-done = Értesítés, amikor egy képernyőkép másolva vagy mentve lett
-settings-startup-note = A billentyűparancs csak akkor működik, ha a Snapix fut (az értesítési területen): a Windowszal indítva mindig készen áll.
+settings-startup-note = A Snapix a háttérben fut majd, hogy működjenek a gyors rögzítés billentyűparancsai.
 
 ## First run
 welcome-title = Üdvözli a Snapix
+welcome-startup = Elinduljon a Snapix a Windowszal?
 welcome-heading = Képernyőképek három lépésben
 welcome-intro = A Snapix az értesítési területen vár, és képernyőképet készít, amikor lenyomja a billentyűparancsát.
 welcome-step-capture = Nyomja le a billentyűparancsot, majd húzzon át egy területen, vagy kattintson egy ablakra vagy képernyőre.

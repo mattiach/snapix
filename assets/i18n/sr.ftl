@@ -206,7 +206,7 @@ ocr-none = Na slici nije pronađen tekst.
 gpu-recovered = Grafički uređaj je resetovan. Snapix se oporavio; otvoreni uređivači su zadržali svoj rad.
 
 tray-settings = Podešavanja…
-settings-title = Podešavanja programa Snapix
+settings-title = Podešavanja
 settings-language = Jezik
 settings-language-system = Jezik sistema Windows
 settings-hotkey = Prečica za snimanje
@@ -255,10 +255,11 @@ settings-launch-same = Prečica za zatvoreni Snapix mora da se razlikuje od osta
 settings-format = Format automatskog čuvanja
 settings-notifications = Obaveštenja
 settings-notifications-done = Obavesti me kada se snimak ekrana kopira ili sačuva
-settings-startup-note = Prečica radi samo dok je Snapix pokrenut (u oblasti obaveštenja): pokretanje sa sistemom Windows ga drži spremnim.
+settings-startup-note = Snapix će raditi u pozadini kako bi prečice za brzo snimanje radile.
 
 ## First run
 welcome-title = Dobro došli u Snapix
+welcome-startup = Pokrenuti Snapix sa Windowsom?
 welcome-heading = Snimci ekrana u tri koraka
 welcome-intro = Snapix čeka u oblasti obaveštenja i snima ekran kada pritisnete njegovu prečicu.
 welcome-step-capture = Pritisnite prečicu, a zatim prevucite preko oblasti ili kliknite na prozor ili ekran.

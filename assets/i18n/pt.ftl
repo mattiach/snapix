@@ -206,7 +206,7 @@ ocr-none = Não foi encontrado texto na imagem.
 gpu-recovered = O dispositivo gráfico foi reiniciado. O Snapix recuperou; os editores abertos mantiveram o trabalho.
 
 tray-settings = Definições…
-settings-title = Definições do Snapix
+settings-title = Definições
 settings-language = Idioma
 settings-language-system = Idioma do Windows
 settings-hotkey = Atalho de captura
@@ -255,10 +255,11 @@ settings-launch-same = O atalho para o Snapix fechado tem de ser diferente dos o
 settings-format = Formato das gravações automáticas
 settings-notifications = Notificações
 settings-notifications-done = Avisar-me quando uma captura for copiada ou guardada
-settings-startup-note = O atalho só funciona enquanto o Snapix está em execução (na área de notificação): iniciá-lo com o Windows mantém-no pronto.
+settings-startup-note = O Snapix ficará em segundo plano para que os atalhos de captura rápida funcionem.
 
 ## First run
 welcome-title = Bem-vindo ao Snapix
+welcome-startup = Iniciar o Snapix com o Windows?
 welcome-heading = Capturas de ecrã em três passos
 welcome-intro = O Snapix espera na área de notificação e faz uma captura de ecrã quando prime o seu atalho.
 welcome-step-capture = Prima o atalho e arraste sobre uma região, ou clique numa janela ou num ecrã.

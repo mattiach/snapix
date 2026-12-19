@@ -206,7 +206,7 @@ ocr-none = На изображении не найден текст.
 gpu-recovered = Графическое устройство было сброшено. Snapix восстановился; открытые редакторы сохранили свою работу.
 
 tray-settings = Параметры…
-settings-title = Параметры Snapix
+settings-title = Настройки
 settings-language = Язык
 settings-language-system = Язык Windows
 settings-hotkey = Сочетание клавиш для снимка
@@ -255,10 +255,11 @@ settings-launch-same = Сочетание для закрытого Snapix до�
 settings-format = Формат автоматического сохранения
 settings-notifications = Уведомления
 settings-notifications-done = Сообщать, когда снимок экрана скопирован или сохранён
-settings-startup-note = Сочетание работает, только пока Snapix запущен (в области уведомлений): запуск вместе с Windows держит его наготове.
+settings-startup-note = Snapix будет работать в фоновом режиме, чтобы работали сочетания клавиш быстрого снимка.
 
 ## First run
 welcome-title = Добро пожаловать в Snapix
+welcome-startup = Запускать Snapix вместе с Windows?
 welcome-heading = Снимки экрана в три шага
 welcome-intro = Snapix ждёт в области уведомлений и делает снимок экрана, когда вы нажимаете его сочетание клавиш.
 welcome-step-capture = Нажмите сочетание, затем выделите область или щёлкните окно либо экран.

@@ -4,9 +4,77 @@
 
 use crate::error::{Error, Result};
 use crate::wide;
+use std::path::{Path, PathBuf};
 use windows::Win32::Foundation::ERROR_FILE_NOT_FOUND;
 use windows::Win32::System::Registry::*;
 use windows::core::PCWSTR;
+
+/// A named shortcut gives Windows a display name for the startup entry.
+pub fn link_path() -> Option<PathBuf> {
+    use windows::Win32::System::Com::CoTaskMemFree;
+    use windows::Win32::UI::Shell::{FOLDERID_Startup, KF_FLAG_DEFAULT, SHGetKnownFolderPath};
+    // SAFETY: copy the known-folder path before freeing it.
+    unsafe {
+        let p = SHGetKnownFolderPath(&FOLDERID_Startup, KF_FLAG_DEFAULT, None).ok()?;
+        let dir = p.to_string().ok().map(PathBuf::from);
+        CoTaskMemFree(Some(p.0 as _));
+        dir.map(|dir| dir.join(format!("Snapix{}.lnk", crate::instance::suffix())))
+    }
+}
+
+/// Include the old Run entry until it has been migrated on the next save.
+pub fn enabled() -> bool {
+    link_path().is_some_and(|p| p.is_file()) || get(&value_name()).is_some()
+}
+
+/// Save or remove the named startup shortcut, then remove the legacy entry.
+pub fn set_enabled(enabled: bool, exe: Option<&Path>) -> Result<()> {
+    let missing = |context: &str| Error {
+        kind: crate::Kind::Other,
+        hresult: 0,
+        context: context.into(),
+    };
+    let link = link_path().ok_or_else(|| missing("startup folder"))?;
+    if enabled {
+        let exe = exe.ok_or_else(|| missing("startup executable"))?;
+        write_link(&link, exe)?;
+    } else if let Err(e) = std::fs::remove_file(&link)
+        && e.kind() != std::io::ErrorKind::NotFound
+    {
+        return Err(Error {
+            kind: crate::Kind::Other,
+            hresult: 0,
+            context: format!("remove startup link: {e}"),
+        });
+    }
+    set(&value_name(), None)
+}
+
+fn write_link(link: &Path, exe: &Path) -> Result<()> {
+    use windows::Win32::System::Com::*;
+    use windows::Win32::UI::Shell::*;
+    use windows::core::Interface;
+    let wrap = |e| Error::new(e, "startup link");
+    let target = wide(&exe.to_string_lossy());
+    let file = wide(&link.to_string_lossy());
+    let description = wide("Snapix");
+    // SAFETY: strings remain alive for the calls and COM objects are released on drop.
+    unsafe {
+        let initialized = CoInitializeEx(None, COINIT_APARTMENTTHREADED).is_ok();
+        let result = (|| {
+            let sl: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER).map_err(wrap)?;
+            sl.SetPath(PCWSTR(target.as_ptr())).map_err(wrap)?;
+            sl.SetDescription(PCWSTR(description.as_ptr())).map_err(wrap)?;
+            sl.SetIconLocation(PCWSTR(target.as_ptr()), 0).map_err(wrap)?;
+            let pf: IPersistFile = sl.cast().map_err(wrap)?;
+            pf.Save(PCWSTR(file.as_ptr()), true).map_err(wrap)
+        })();
+        if initialized {
+            CoUninitialize();
+        }
+        result
+    }
+}
 
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 
@@ -99,6 +167,16 @@ pub fn open_settings_page(uri: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn named_shortcut_points_to_executable() {
+        let link = std::env::temp_dir().join(format!("snapix-startup-test-{}.lnk", std::process::id()));
+        let exe = std::env::current_exe().unwrap();
+        write_link(&link, &exe).unwrap();
+        let target = crate::launch_link::read(&link).map(|(_, path)| path);
+        let _ = std::fs::remove_file(&link);
+        assert!(target.is_some_and(|p| p.eq_ignore_ascii_case(&exe.to_string_lossy())));
+    }
 
     #[test]
     fn register_read_and_remove_a_value() {

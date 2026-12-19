@@ -206,7 +206,7 @@ ocr-none = Im Bild wurde kein Text gefunden.
 gpu-recovered = Das Grafikgerät wurde zurückgesetzt. Snapix hat sich erholt; offene Editoren haben ihre Arbeit behalten.
 
 tray-settings = Einstellungen…
-settings-title = Snapix-Einstellungen
+settings-title = Einstellungen
 settings-language = Sprache
 settings-language-system = Windows-Sprache
 settings-hotkey = Tastenkombination für die Aufnahme
@@ -255,10 +255,11 @@ settings-launch-same = Die Tastenkombination für ein geschlossenes Snapix muss 
 settings-format = Format der automatischen Speicherungen
 settings-notifications = Benachrichtigungen
 settings-notifications-done = Benachrichtigen, wenn ein Screenshot kopiert oder gespeichert wurde
-settings-startup-note = Die Tastenkombination funktioniert nur, während Snapix läuft (im Infobereich): Der Start mit Windows hält es bereit.
+settings-startup-note = Snapix läuft im Hintergrund, damit die Tastenkürzel für schnelle Aufnahmen funktionieren.
 
 ## First run
 welcome-title = Willkommen bei Snapix
+welcome-startup = Snapix mit Windows starten?
 welcome-heading = Screenshots in drei Schritten
 welcome-intro = Snapix wartet im Infobereich und macht einen Screenshot, wenn du seine Tastenkombination drückst.
 welcome-step-capture = Drücke die Tastenkombination, ziehe dann über einen Bereich oder klicke auf ein Fenster oder einen Bildschirm.

@@ -90,7 +90,7 @@ pub struct Editor {
     egui: egui_winit::State,
     painter: Option<Painter>,
     image: Option<ImageTex>,
-    shapes: Option<(egui::TextureHandle, ShapesKey)>,
+    shapes: Option<(Vec<(egui::TextureHandle, [u32; 4])>, ShapesKey)>,
     view: View,
     cursor: Option<(f32, f32)>,
     mods: ModifiersState,
@@ -656,14 +656,24 @@ impl Editor {
         let Some(pm) = snapix_core::edit::render::draw_shapes_banded(aw, ah, &shapes, ts, scale, &same, &base) else {
             return;
         };
-        let img = egui::ColorImage::from_rgba_premultiplied([aw as usize, ah as usize], pm.data());
-        match &mut self.shapes {
-            Some((h, k)) => {
-                h.set(img, egui::TextureOptions::NEAREST);
-                *k = key;
+        // egui's texture limit can be smaller than the viewport (including on high-DPI screens).
+        // Split the raster into independently uploaded tiles, keeping their screen coordinates.
+        let limit = ctx.input(|i| i.max_texture_side).clamp(1, u32::MAX as usize) as u32;
+        let mut tiles = Vec::new();
+        for y in (0..ah).step_by(limit as usize) {
+            for x in (0..aw).step_by(limit as usize) {
+                let (w, h) = (limit.min(aw - x), limit.min(ah - y));
+                let mut pixels = Vec::with_capacity(w as usize * h as usize * 4);
+                for row in y..y + h {
+                    let start = (row as usize * aw as usize + x as usize) * 4;
+                    pixels.extend_from_slice(&pm.data()[start..start + w as usize * 4]);
+                }
+                let img = egui::ColorImage::from_rgba_premultiplied([w as usize, h as usize], &pixels);
+                let handle = ctx.load_texture("shapes tile", img, egui::TextureOptions::NEAREST);
+                tiles.push((handle, [at[0] + x, at[1] + y, w, h]));
             }
-            None => self.shapes = Some((ctx.load_texture("shapes", img, egui::TextureOptions::NEAREST), key)),
         }
+        self.shapes = Some((tiles, key));
     }
 
     fn paint(&mut self, gpu: &Gpu) {
@@ -706,10 +716,10 @@ impl Editor {
             .image
             .as_ref()
             .map(|i| if self.view.scale >= 2.0 { i.nearest } else { i.linear });
-        let shapes = self.shapes.as_ref().map(|(h, k)| {
-            let [x, y, w, h_] = k.at.map(|v| v as f32 / ppp);
-            (h.id(), ERect::from_min_size(pos2(x, y), egui::vec2(w, h_)))
-        });
+        let shapes: Vec<_> = self.shapes.as_ref().into_iter().flat_map(|(tiles, _)| tiles.iter()).map(|(handle, at)| {
+            let [x, y, w, h] = at.map(|v| v as f32 / ppp);
+            (handle.id(), ERect::from_min_size(pos2(x, y), egui::vec2(w, h)))
+        }).collect();
         let raw = self.egui.take_egui_input(&self.window);
         let mut out = None;
         let mut ask = None;
@@ -747,7 +757,7 @@ impl Editor {
                 mesh.indices.extend([0, 1, 2, 0, 2, 3]);
                 p.add(egui::Shape::mesh(mesh));
             }
-            if let Some((s, at)) = shapes.filter(|_| show_doc) {
+            for (s, at) in shapes.iter().copied().filter(|_| show_doc) {
                 p.with_clip_rect(clip).image(
                     s,
                     at,

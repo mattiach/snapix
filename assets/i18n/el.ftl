@@ -206,7 +206,7 @@ ocr-none = Δεν βρέθηκε κείμενο στην εικόνα.
 gpu-recovered = Η συσκευή γραφικών επαναφέρθηκε. Το Snapix ανέκαμψε· οι ανοιχτοί επεξεργαστές κράτησαν τη δουλειά τους.
 
 tray-settings = Ρυθμίσεις…
-settings-title = Ρυθμίσεις του Snapix
+settings-title = Ρυθμίσεις
 settings-language = Γλώσσα
 settings-language-system = Γλώσσα των Windows
 settings-hotkey = Συντόμευση λήψης
@@ -255,10 +255,11 @@ settings-launch-same = Η συντόμευση για κλειστό Snapix πρ
 settings-format = Μορφή αυτόματων αποθηκεύσεων
 settings-notifications = Ειδοποιήσεις
 settings-notifications-done = Ειδοποίηση όταν ένα στιγμιότυπο αντιγράφεται ή αποθηκεύεται
-settings-startup-note = Η συντόμευση λειτουργεί μόνο όσο εκτελείται το Snapix (στην περιοχή ειδοποιήσεων): η εκκίνηση με τα Windows το κρατά έτοιμο.
+settings-startup-note = Το Snapix θα εκτελείται στο παρασκήνιο ώστε να λειτουργούν οι συντομεύσεις γρήγορης λήψης.
 
 ## First run
 welcome-title = Καλώς ήρθατε στο Snapix
+welcome-startup = Να ξεκινά το Snapix με τα Windows;
 welcome-heading = Στιγμιότυπα οθόνης σε τρία βήματα
 welcome-intro = Το Snapix περιμένει στην περιοχή ειδοποιήσεων και τραβά στιγμιότυπο όταν πατάτε τη συντόμευσή του.
 welcome-step-capture = Πατήστε τη συντόμευση και σύρετε πάνω από μια περιοχή ή κάντε κλικ σε ένα παράθυρο ή μια οθόνη.

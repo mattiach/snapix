@@ -206,7 +206,7 @@ ocr-none = V obrázku sa nenašiel žiadny text.
 gpu-recovered = Grafické zariadenie sa resetovalo. Snapix sa zotavil; otvorené editory si zachovali svoju prácu.
 
 tray-settings = Nastavenia…
-settings-title = Nastavenia Snapix
+settings-title = Nastavenia
 settings-language = Jazyk
 settings-language-system = Jazyk Windows
 settings-hotkey = Skratka na zachytenie
@@ -255,10 +255,11 @@ settings-launch-same = Skratka pre zatvorený Snapix sa musí líšiť od ostatn
 settings-format = Formát automatického ukladania
 settings-notifications = Oznámenia
 settings-notifications-done = Upozorniť, keď sa snímka obrazovky skopíruje alebo uloží
-settings-startup-note = Skratka funguje, iba keď je Snapix spustený (v oblasti oznámení): spúšťanie s Windows ho udržiava pripravený.
+settings-startup-note = Snapix bude bežať na pozadí, aby fungovali skratky rýchleho snímania.
 
 ## First run
 welcome-title = Vitajte v Snapix
+welcome-startup = Spúšťať Snapix so systémom Windows?
 welcome-heading = Snímky obrazovky v troch krokoch
 welcome-intro = Snapix čaká v oblasti oznámení a urobí snímku obrazovky, keď stlačíte jeho skratku.
 welcome-step-capture = Stlačte skratku a potom potiahnite cez oblasť, alebo kliknite na okno či obrazovku.

@@ -206,7 +206,7 @@ ocr-none = Nu s-a găsit text în imagine.
 gpu-recovered = Dispozitivul grafic a fost resetat. Snapix și-a revenit; editoarele deschise și-au păstrat lucrul.
 
 tray-settings = Setări…
-settings-title = Setări Snapix
+settings-title = Setări
 settings-language = Limbă
 settings-language-system = Limba Windows
 settings-hotkey = Comandă rapidă de captură
@@ -255,10 +255,11 @@ settings-launch-same = Comanda rapidă pentru Snapix închis trebuie să fie dif
 settings-format = Formatul salvărilor automate
 settings-notifications = Notificări
 settings-notifications-done = Anunță-mă când o captură este copiată sau salvată
-settings-startup-note = Comanda rapidă funcționează doar cât timp Snapix rulează (în zona de notificare): pornirea cu Windows îl ține pregătit.
+settings-startup-note = Snapix va rula în fundal pentru ca scurtăturile de captură rapidă să funcționeze.
 
 ## First run
 welcome-title = Bun venit în Snapix
+welcome-startup = Pornești Snapix odată cu Windows?
 welcome-heading = Capturi de ecran în trei pași
 welcome-intro = Snapix așteaptă în zona de notificare și face o captură când apeși comanda sa rapidă.
 welcome-step-capture = Apasă comanda rapidă, apoi trage peste o regiune sau fă clic pe o fereastră ori pe un ecran.

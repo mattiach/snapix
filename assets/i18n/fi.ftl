@@ -206,7 +206,7 @@ ocr-none = Kuvasta ei löytynyt tekstiä.
 gpu-recovered = Näytönohjain palautettiin. Snapix toipui; avoimet muokkausikkunat säilyttivät työnsä.
 
 tray-settings = Asetukset…
-settings-title = Snapixin asetukset
+settings-title = Asetukset
 settings-language = Kieli
 settings-language-system = Windowsin kieli
 settings-hotkey = Kaappauksen pikanäppäin
@@ -255,10 +255,11 @@ settings-launch-same = Suljetun Snapixin pikanäppäimen on oltava eri kuin muut
 settings-format = Automaattisten tallennusten muoto
 settings-notifications = Ilmoitukset
 settings-notifications-done = Ilmoita, kun kuvakaappaus kopioidaan tai tallennetaan
-settings-startup-note = Pikanäppäin toimii vain, kun Snapix on käynnissä (ilmaisinalueella): käynnistys Windowsin mukana pitää sen valmiina.
+settings-startup-note = Snapix toimii taustalla, jotta pikanäppäimet nopeaan kuvakaappaukseen toimivat.
 
 ## First run
 welcome-title = Tervetuloa Snapixiin
+welcome-startup = Käynnistetäänkö Snapix Windowsin mukana?
 welcome-heading = Kuvakaappaukset kolmessa vaiheessa
 welcome-intro = Snapix odottaa ilmaisinalueella ja ottaa kuvakaappauksen, kun painat sen pikanäppäintä.
 welcome-step-capture = Paina pikanäppäintä ja vedä alueen yli, tai napsauta ikkunaa tai näyttöä.

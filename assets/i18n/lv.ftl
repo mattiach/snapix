@@ -206,7 +206,7 @@ ocr-none = Attēlā netika atrasts teksts.
 gpu-recovered = Grafikas ierīce tika atiestatīta. Snapix atkopās; atvērtie redaktori saglabāja savu darbu.
 
 tray-settings = Iestatījumi…
-settings-title = Snapix iestatījumi
+settings-title = Iestatījumi
 settings-language = Valoda
 settings-language-system = Windows valoda
 settings-hotkey = Uzņemšanas īsinājumtaustiņš
@@ -255,10 +255,11 @@ settings-launch-same = Aizvērta Snapix īsinājumtaustiņam jāatšķiras no p�
 settings-format = Automātiskās saglabāšanas formāts
 settings-notifications = Paziņojumi
 settings-notifications-done = Paziņot, kad ekrānuzņēmums ir nokopēts vai saglabāts
-settings-startup-note = Īsinājumtaustiņš darbojas tikai tad, kad Snapix darbojas (paziņojumu apgabalā): startēšana kopā ar Windows to tur gatavu.
+settings-startup-note = Snapix darbosies fonā, lai ātrās tveršanas saīsnes darbotos.
 
 ## First run
 welcome-title = Laipni lūdzam Snapix
+welcome-startup = Vai palaist Snapix kopā ar Windows?
 welcome-heading = Ekrānuzņēmumi trīs soļos
 welcome-intro = Snapix gaida paziņojumu apgabalā un uzņem ekrānuzņēmumu, kad nospiežat tā īsinājumtaustiņu.
 welcome-step-capture = Nospiediet īsinājumtaustiņu, tad velciet pāri apgabalam vai noklikšķiniet uz loga vai ekrāna.

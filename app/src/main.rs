@@ -283,7 +283,7 @@ impl App {
             w.focus();
             return;
         }
-        let autostart = snapix_win::autostart::get(&snapix_win::autostart::value_name()).is_some();
+        let autostart = snapix_win::autostart::enabled();
         match settings_ui::SettingsWindow::open(el, &gpu, &self.settings, autostart) {
             Ok(w) => self.settings_window = Some(w),
             Err(e) => log::error!("settings: {e}"),
@@ -328,11 +328,8 @@ impl App {
             }
         }
         if !snapix_win::paths::is_packaged() {
-            let name = snapix_win::autostart::value_name();
-            let cmd = std::env::current_exe()
-                .ok()
-                .map(|e| snapix_win::autostart::command_for(&e));
-            if let Err(e) = snapix_win::autostart::set(&name, if autostart { cmd.as_deref() } else { None }) {
+            let exe = std::env::current_exe().ok();
+            if let Err(e) = snapix_win::autostart::set_enabled(autostart, exe.as_deref()) {
                 log::warn!("start with Windows: {e}");
                 return Err(t(e.message_id()));
             }

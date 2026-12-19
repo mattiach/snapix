@@ -206,7 +206,7 @@ ocr-none = Er is geen tekst in de afbeelding gevonden.
 gpu-recovered = Het grafische apparaat is opnieuw ingesteld. Snapix is hersteld; open editors hebben hun werk behouden.
 
 tray-settings = Instellingen…
-settings-title = Snapix-instellingen
+settings-title = Instellingen
 settings-language = Taal
 settings-language-system = Windows-taal
 settings-hotkey = Sneltoets voor vastleggen
@@ -255,10 +255,11 @@ settings-launch-same = De sneltoets voor een gesloten Snapix moet verschillen va
 settings-format = Formaat van automatisch opslaan
 settings-notifications = Meldingen
 settings-notifications-done = Laat het me weten als een schermafbeelding is gekopieerd of opgeslagen
-settings-startup-note = De sneltoets werkt alleen als Snapix actief is (in het systeemvak): starten met Windows houdt het paraat.
+settings-startup-note = Snapix blijft op de achtergrond draaien zodat de sneltoetsen voor snelle opnamen werken.
 
 ## First run
 welcome-title = Welkom bij Snapix
+welcome-startup = Snapix met Windows starten?
 welcome-heading = Schermafbeeldingen in drie stappen
 welcome-intro = Snapix wacht in het systeemvak en maakt een schermafbeelding als je op de sneltoets drukt.
 welcome-step-capture = Druk op de sneltoets en sleep over een gebied, of klik op een venster of een scherm.

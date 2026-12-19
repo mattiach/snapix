@@ -206,7 +206,7 @@ ocr-none = Aucun texte n'a été trouvé dans l'image.
 gpu-recovered = Le périphérique graphique a été réinitialisé. Snapix a repris ; les éditeurs ouverts ont conservé leur travail.
 
 tray-settings = Paramètres…
-settings-title = Paramètres de Snapix
+settings-title = Paramètres
 settings-language = Langue
 settings-language-system = Langue de Windows
 settings-hotkey = Raccourci de capture
@@ -255,10 +255,11 @@ settings-launch-same = Le raccourci pour Snapix fermé doit être différent des
 settings-format = Format des enregistrements automatiques
 settings-notifications = Notifications
 settings-notifications-done = Me prévenir quand une capture est copiée ou enregistrée
-settings-startup-note = Le raccourci ne fonctionne que si Snapix est lancé (dans la zone de notification) : le démarrer avec Windows le garde prêt.
+settings-startup-note = Snapix fonctionnera en arrière-plan pour que les raccourcis de capture rapide fonctionnent.
 
 ## First run
 welcome-title = Bienvenue dans Snapix
+welcome-startup = Démarrer Snapix avec Windows ?
 welcome-heading = Des captures d'écran en trois étapes
 welcome-intro = Snapix attend dans la zone de notification et prend une capture d'écran quand vous appuyez sur son raccourci.
 welcome-step-capture = Appuyez sur le raccourci, puis faites glisser sur une zone, ou cliquez sur une fenêtre ou un écran.

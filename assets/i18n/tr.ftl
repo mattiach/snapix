@@ -206,7 +206,7 @@ ocr-none = Görüntüde metin bulunamadı.
 gpu-recovered = Grafik aygıtı sıfırlandı. Snapix toparlandı; açık düzenleyiciler çalışmalarını korudu.
 
 tray-settings = Ayarlar…
-settings-title = Snapix ayarları
+settings-title = Ayarlar
 settings-language = Dil
 settings-language-system = Windows dili
 settings-hotkey = Yakalama kısayolu
@@ -255,10 +255,11 @@ settings-launch-same = Kapalı Snapix kısayolu diğer kısayollardan farklı ol
 settings-format = Otomatik kayıtların biçimi
 settings-notifications = Bildirimler
 settings-notifications-done = Bir ekran görüntüsü kopyalandığında veya kaydedildiğinde bana bildir
-settings-startup-note = Kısayol yalnızca Snapix çalışırken (bildirim alanında) çalışır: Windows ile başlatmak onu hazır tutar.
+settings-startup-note = Hızlı yakalama kısayollarının çalışması için Snapix arka planda çalışır.
 
 ## First run
 welcome-title = Snapix'e hoş geldiniz
+welcome-startup = Snapix Windows ile başlatılsın mı?
 welcome-heading = Üç adımda ekran görüntüsü
 welcome-intro = Snapix bildirim alanında bekler ve kısayoluna bastığınızda ekran görüntüsü alır.
 welcome-step-capture = Kısayola basın, ardından bir bölgenin üzerinde sürükleyin ya da bir pencereye veya ekrana tıklayın.

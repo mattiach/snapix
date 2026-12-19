@@ -206,7 +206,7 @@ ocr-none = Nell'immagine non è stato trovato testo.
 gpu-recovered = Il dispositivo grafico è stato reimpostato. Snapix ha ripreso a funzionare e gli editor aperti hanno conservato il lavoro.
 
 tray-settings = Impostazioni…
-settings-title = Impostazioni di Snapix
+settings-title = Impostazioni
 settings-language = Lingua
 settings-language-system = Lingua di Windows
 settings-hotkey = Scorciatoia di cattura
@@ -255,10 +255,11 @@ settings-launch-same = La scorciatoia con Snapix chiuso deve essere diversa dall
 settings-format = Formato dei salvataggi automatici
 settings-notifications = Notifiche
 settings-notifications-done = Avvisami quando uno screenshot viene copiato o salvato
-settings-startup-note = La scorciatoia funziona solo mentre Snapix è attivo nell'area di notifica: avviarlo con Windows lo tiene sempre pronto.
+settings-startup-note = Snapix resterà aperto in background per far funzionare le scorciatoie di cattura veloce.
 
 ## First run
 welcome-title = Benvenuto in Snapix
+welcome-startup = Avviare Snapix con Windows?
 welcome-heading = Screenshot in tre passi
 welcome-intro = Snapix resta nell'area di notifica e cattura lo schermo quando premi la sua scorciatoia.
 welcome-step-capture = Premi la scorciatoia, poi trascina per selezionare un'area, o fai clic su una finestra o su uno schermo.

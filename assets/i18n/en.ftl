@@ -206,7 +206,7 @@ ocr-none = No text was found in the image.
 gpu-recovered = The graphics device was reset. Snapix recovered and open editors kept their work.
 
 tray-settings = Settings…
-settings-title = Snapix settings
+settings-title = Settings
 settings-language = Language
 settings-language-system = Windows language
 settings-hotkey = Capture shortcut
@@ -255,10 +255,11 @@ settings-launch-same = The shortcut for when Snapix is closed must differ from t
 settings-format = Format for automatic saves
 settings-notifications = Notifications
 settings-notifications-done = Tell me when a screenshot is copied or saved
-settings-startup-note = The shortcut only works while Snapix is running in the notification area: starting it with Windows keeps it ready.
+settings-startup-note = Snapix will run in the background so the quick capture shortcuts work.
 
 ## First run
 welcome-title = Welcome to Snapix
+welcome-startup = Start Snapix with Windows?
 welcome-heading = Screenshots in three steps
 welcome-intro = Snapix stays in the notification area and takes a screenshot when you press its shortcut.
 welcome-step-capture = Press the shortcut, then drag over a region, or click a window or a screen.

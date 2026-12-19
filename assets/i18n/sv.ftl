@@ -206,7 +206,7 @@ ocr-none = Ingen text hittades i bilden.
 gpu-recovered = Grafikenheten återställdes. Snapix har återhämtat sig; öppna redigerare behöll sitt arbete.
 
 tray-settings = Inställningar…
-settings-title = Inställningar för Snapix
+settings-title = Inställningar
 settings-language = Språk
 settings-language-system = Windows-språk
 settings-hotkey = Kortkommando för skärmbild
@@ -255,10 +255,11 @@ settings-launch-same = Kortkommandot för ett stängt Snapix måste skilja sig f
 settings-format = Format för automatiskt sparande
 settings-notifications = Aviseringar
 settings-notifications-done = Meddela mig när en skärmbild har kopierats eller sparats
-settings-startup-note = Kortkommandot fungerar bara medan Snapix körs (i meddelandefältet): att starta det med Windows håller det redo.
+settings-startup-note = Snapix körs i bakgrunden så att snabbtangenterna för snabb skärmdump fungerar.
 
 ## First run
 welcome-title = Välkommen till Snapix
+welcome-startup = Starta Snapix med Windows?
 welcome-heading = Skärmbilder i tre steg
 welcome-intro = Snapix väntar i meddelandefältet och tar en skärmbild när du trycker på kortkommandot.
 welcome-step-capture = Tryck på kortkommandot och dra över ett område, eller klicka på ett fönster eller en skärm.

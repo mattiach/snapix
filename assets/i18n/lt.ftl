@@ -206,7 +206,7 @@ ocr-none = Paveikslėlyje nerasta teksto.
 gpu-recovered = Grafikos įrenginys buvo nustatytas iš naujo. Snapix atsigavo; atidaryti redaktoriai išsaugojo savo darbą.
 
 tray-settings = Parametrai…
-settings-title = Snapix parametrai
+settings-title = Parametrai
 settings-language = Kalba
 settings-language-system = Windows kalba
 settings-hotkey = Fiksavimo spartusis klavišas
@@ -255,10 +255,11 @@ settings-launch-same = Uždaryto Snapix spartusis klavišas turi skirtis nuo kit
 settings-format = Automatinio įrašymo formatas
 settings-notifications = Pranešimai
 settings-notifications-done = Pranešti, kai ekrano kopija nukopijuojama arba įrašoma
-settings-startup-note = Spartusis klavišas veikia tik tada, kai Snapix veikia (pranešimų srityje): paleidimas su Windows laiko jį parengtą.
+settings-startup-note = Snapix veiks fone, kad veiktų sparčiojo fiksavimo nuorodos.
 
 ## First run
 welcome-title = Sveiki atvykę į Snapix
+welcome-startup = Paleisti Snapix kartu su Windows?
 welcome-heading = Ekrano kopijos trimis žingsniais
 welcome-intro = Snapix laukia pranešimų srityje ir padaro ekrano kopiją, kai paspaudžiate jo spartųjį klavišą.
 welcome-step-capture = Paspauskite spartųjį klavišą, tada vilkite per sritį arba spustelėkite langą ar ekraną.

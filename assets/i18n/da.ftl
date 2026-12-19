@@ -206,7 +206,7 @@ ocr-none = Der blev ikke fundet tekst i billedet.
 gpu-recovered = Grafikenheden blev nulstillet. Snapix er kommet sig; åbne editorer har beholdt deres arbejde.
 
 tray-settings = Indstillinger…
-settings-title = Indstillinger for Snapix
+settings-title = Indstillinger
 settings-language = Sprog
 settings-language-system = Windows-sprog
 settings-hotkey = Genvej til optagelse
@@ -255,10 +255,11 @@ settings-launch-same = Genvejen til et lukket Snapix skal være forskellig fra d
 settings-format = Format for automatisk lagring
 settings-notifications = Meddelelser
 settings-notifications-done = Giv besked, når et skærmbillede er kopieret eller gemt
-settings-startup-note = Genvejen virker kun, mens Snapix kører (i meddelelsesområdet): at starte det med Windows holder det klar.
+settings-startup-note = Snapix kører i baggrunden, så genvejene til hurtig skærmoptagelse virker.
 
 ## First run
 welcome-title = Velkommen til Snapix
+welcome-startup = Start Snapix med Windows?
 welcome-heading = Skærmbilleder i tre trin
 welcome-intro = Snapix venter i meddelelsesområdet og tager et skærmbillede, når du trykker på genvejen.
 welcome-step-capture = Tryk på genvejen, og træk over et område, eller klik på et vindue eller en skærm.

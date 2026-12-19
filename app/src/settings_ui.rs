@@ -254,7 +254,14 @@ impl SettingsWindow {
 
     fn ui(&mut self, ui: &mut egui::Ui, packaged: bool) {
         ui.spacing_mut().item_spacing = egui::vec2(8.0, 6.0);
-        ui.heading(t("settings-title"));
+        ui.allocate_ui_with_layout(
+            egui::vec2(ui.available_width(), ui.spacing().interact_size.y),
+            egui::Layout::left_to_right(egui::Align::BOTTOM),
+            |ui| {
+                ui.heading(t("settings-title"));
+                ui.label(egui::RichText::new(concat!("Snapix v", env!("CARGO_PKG_VERSION"))).small().weak());
+            },
+        );
         ui.add_space(4.0);
         ui.horizontal_wrapped(|ui| {
             for (index, id) in [

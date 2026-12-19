@@ -206,7 +206,7 @@ ocr-none = ไม่พบข้อความในรูปภาพ
 gpu-recovered = อุปกรณ์กราฟิกถูกรีเซ็ต Snapix กู้คืนแล้ว ตัวแก้ไขที่เปิดอยู่ยังเก็บงานไว้ครบ
 
 tray-settings = การตั้งค่า…
-settings-title = การตั้งค่า Snapix
+settings-title = การตั้งค่า
 settings-language = ภาษา
 settings-language-system = ภาษาของ Windows
 settings-hotkey = ทางลัดการจับภาพ
@@ -255,10 +255,11 @@ settings-launch-same = ทางลัดสำหรับ Snapix ที่ป�
 settings-format = รูปแบบของการบันทึกอัตโนมัติ
 settings-notifications = การแจ้งเตือน
 settings-notifications-done = แจ้งเมื่อคัดลอกหรือบันทึกภาพหน้าจอแล้ว
-settings-startup-note = ทางลัดใช้ได้เฉพาะเมื่อ Snapix ทำงานอยู่ (ในพื้นที่แจ้งเตือน): การเริ่มพร้อม Windows ทำให้พร้อมใช้งานเสมอ
+settings-startup-note = Snapix จะทำงานเบื้องหลังเพื่อให้แป้นพิมพ์ลัดสำหรับการจับภาพด่วนทำงานได้
 
 ## First run
 welcome-title = ยินดีต้อนรับสู่ Snapix
+welcome-startup = เริ่ม Snapix พร้อม Windows หรือไม่?
 welcome-heading = ภาพหน้าจอในสามขั้นตอน
 welcome-intro = Snapix รออยู่ในพื้นที่แจ้งเตือน และจับภาพหน้าจอเมื่อคุณกดทางลัด
 welcome-step-capture = กดทางลัด แล้วลากคลุมพื้นที่ หรือคลิกหน้าต่างหรือหน้าจอ

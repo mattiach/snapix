@@ -206,7 +206,7 @@ ocr-none = 圖片中找不到文字。
 gpu-recovered = 圖形裝置已重設。Snapix 已復原;開啟中的編輯器保留了內容。
 
 tray-settings = 設定…
-settings-title = Snapix 設定
+settings-title = 設定
 settings-language = 語言
 settings-language-system = Windows 語言
 settings-hotkey = 擷取快速鍵
@@ -255,10 +255,11 @@ settings-launch-same = Snapix 關閉時的快速鍵必須與其他快速鍵不�
 settings-format = 自動儲存的格式
 settings-notifications = 通知
 settings-notifications-done = 螢幕擷取畫面複製或儲存時通知我
-settings-startup-note = 快速鍵僅在 Snapix 執行時(位於通知區域)有效:隨 Windows 啟動可讓它隨時待命。
+settings-startup-note = Snapix 將在背景執行，以便快速擷取快捷鍵正常運作。
 
 ## First run
 welcome-title = 歡迎使用 Snapix
+welcome-startup = 要隨 Windows 啟動 Snapix 嗎？
 welcome-heading = 三個步驟完成螢幕擷取
 welcome-intro = Snapix 在通知區域待命,按下其快速鍵即可擷取螢幕畫面。
 welcome-step-capture = 按下快速鍵,然後拖曳選取區域,或按一下視窗或螢幕。

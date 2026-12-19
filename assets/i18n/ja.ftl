@@ -206,7 +206,7 @@ ocr-none = 画像にテキストが見つかりませんでした。
 gpu-recovered = グラフィックス デバイスがリセットされました。Snapix は復旧し、開いているエディターの作業は保たれています。
 
 tray-settings = 設定…
-settings-title = Snapix の設定
+settings-title = 設定
 settings-language = 言語
 settings-language-system = Windows の言語
 settings-hotkey = キャプチャのショートカット
@@ -255,10 +255,11 @@ settings-launch-same = 閉じている Snapix のショートカットは、ほ�
 settings-format = 自動保存の形式
 settings-notifications = 通知
 settings-notifications-done = スクリーンショットをコピーまたは保存したときに知らせる
-settings-startup-note = ショートカットは Snapix の実行中 (通知領域にあるとき) だけ働きます。Windows と同時に起動すれば常に使えます。
+settings-startup-note = 高速キャプチャのショートカットが使えるよう、Snapix をバックグラウンドで実行します。
 
 ## First run
 welcome-title = Snapix へようこそ
+welcome-startup = Windows と一緒に Snapix を起動しますか？
 welcome-heading = 3 ステップでスクリーンショット
 welcome-intro = Snapix は通知領域で待機し、ショートカットを押すとスクリーンショットを撮ります。
 welcome-step-capture = ショートカットを押し、範囲をドラッグするか、ウィンドウや画面をクリックします。

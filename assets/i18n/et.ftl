@@ -206,7 +206,7 @@ ocr-none = Pildilt ei leitud teksti.
 gpu-recovered = Graafikaseade lähtestati. Snapix taastus; avatud redaktorid säilitasid oma töö.
 
 tray-settings = Sätted…
-settings-title = Snapixi sätted
+settings-title = Sätted
 settings-language = Keel
 settings-language-system = Windowsi keel
 settings-hotkey = Jäädvustamise kiirklahv
@@ -255,10 +255,11 @@ settings-launch-same = Suletud Snapixi kiirklahv peab erinema teistest kiirklahv
 settings-format = Automaatsete salvestuste vorming
 settings-notifications = Teatised
 settings-notifications-done = Teavita mind, kui kuvatõmmis on kopeeritud või salvestatud
-settings-startup-note = Kiirklahv töötab ainult siis, kui Snapix töötab (teavitusalal): käivitamine koos Windowsiga hoiab selle valmis.
+settings-startup-note = Snapix töötab taustal, et kiirjäädvustuse otseteed toimiksid.
 
 ## First run
 welcome-title = Tere tulemast Snapixisse
+welcome-startup = Kas käivitada Snapix koos Windowsiga?
 welcome-heading = Kuvatõmmised kolme sammuga
 welcome-intro = Snapix ootab teavitusalal ja teeb kuvatõmmise, kui vajutad selle kiirklahvi.
 welcome-step-capture = Vajuta kiirklahvi, seejärel lohista üle ala või klõpsa aknal või ekraanil.

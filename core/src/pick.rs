@@ -20,6 +20,18 @@ pub enum Mode {
 pub struct WindowInfo {
     pub rect: Rect,
     pub hwnd: isize,
+    /// Explicit window shape in desktop coordinates, when Windows supplies one.
+    pub hit_regions: Option<Vec<Rect>>,
+}
+
+impl WindowInfo {
+    fn contains(&self, x: i32, y: i32) -> bool {
+        self.rect.contains(x, y)
+            && self
+                .hit_regions
+                .as_ref()
+                .is_none_or(|regions| regions.iter().any(|r| r.contains(x, y)))
+    }
 }
 
 /// A drag shorter than this (in both directions) is a click.
@@ -79,7 +91,7 @@ impl Picker {
         match self.mode {
             Mode::Region | Mode::Window => windows
                 .iter()
-                .find(|w| w.rect.contains(x, y))
+                .find(|w| w.contains(x, y))
                 .and_then(|w| desktop.clip(&w.rect)),
             Mode::Screen => desktop.monitor_near(x, y).map(|i| desktop.monitors[i].rect),
         }
@@ -101,14 +113,17 @@ mod tests {
             WindowInfo {
                 rect: Rect::new(100, 100, 300, 200),
                 hwnd: 1,
+                hit_regions: None,
             },
             WindowInfo {
                 rect: Rect::new(0, 0, 1200, 900),
                 hwnd: 2,
+                hit_regions: None,
             },
             WindowInfo {
                 rect: Rect::new(-500, 1000, 800, 300),
                 hwnd: 3,
+                hit_regions: None,
             },
         ]
     }
@@ -152,6 +167,19 @@ mod tests {
         assert_eq!(p.release((800, 800), d, &wins()), Some(Rect::new(0, 0, 1200, 900)));
         p.press((2000, 1200));
         assert_eq!(p.release((2000, 1200), d, &wins()), None, "nothing under the pointer");
+    }
+
+    #[test]
+    fn shaped_windows_allow_selection_through_their_gaps() {
+        let (_, d) = &layouts()[0];
+        let mut windows = wins();
+        windows[0].hit_regions = Some(vec![Rect::new(100, 100, 50, 200), Rect::new(300, 100, 100, 200)]);
+        let mut picker = Picker::new(Mode::Window, (125, 150));
+        assert_eq!(picker.highlight(d, &windows), Some(windows[0].rect));
+        picker.moved((200, 150));
+        assert_eq!(picker.highlight(d, &windows), Some(windows[1].rect));
+        picker.press((200, 150));
+        assert_eq!(picker.release((200, 150), d, &windows), Some(windows[1].rect));
     }
 
     #[test]

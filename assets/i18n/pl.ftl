@@ -206,7 +206,7 @@ ocr-none = Nie znaleziono tekstu w obrazie.
 gpu-recovered = Urządzenie graficzne zostało zresetowane. Snapix wznowił działanie; otwarte edytory zachowały swoją pracę.
 
 tray-settings = Ustawienia…
-settings-title = Ustawienia Snapix
+settings-title = Ustawienia
 settings-language = Język
 settings-language-system = Język systemu Windows
 settings-hotkey = Skrót przechwytywania
@@ -255,10 +255,11 @@ settings-launch-same = Skrót dla zamkniętego Snapix musi się różnić od poz
 settings-format = Format automatycznych zapisów
 settings-notifications = Powiadomienia
 settings-notifications-done = Powiadamiaj, gdy zrzut ekranu zostanie skopiowany lub zapisany
-settings-startup-note = Skrót działa tylko wtedy, gdy Snapix jest uruchomiony (w obszarze powiadomień): uruchamianie z Windows utrzymuje go w gotowości.
+settings-startup-note = Snapix będzie działać w tle, aby skróty szybkiego przechwytywania działały.
 
 ## First run
 welcome-title = Witaj w Snapix
+welcome-startup = Uruchamiać Snapix z systemem Windows?
 welcome-heading = Zrzuty ekranu w trzech krokach
 welcome-intro = Snapix czeka w obszarze powiadomień i robi zrzut ekranu, gdy naciśniesz jego skrót.
 welcome-step-capture = Naciśnij skrót, a następnie przeciągnij po obszarze albo kliknij okno lub ekran.
