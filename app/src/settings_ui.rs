@@ -259,7 +259,7 @@ impl SettingsWindow {
             egui::Layout::left_to_right(egui::Align::BOTTOM),
             |ui| {
                 ui.heading(t("settings-title"));
-                ui.label(egui::RichText::new(concat!("Snapix v", env!("CARGO_PKG_VERSION"))).small().weak());
+                ui.label(egui::RichText::new(format!("v{}", env!("CARGO_PKG_VERSION"))).small().weak());
             },
         );
         ui.add_space(4.0);
