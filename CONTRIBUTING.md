@@ -1,126 +1,159 @@
 # Contributing to Snapix
 
-Issues and pull requests are welcome. How the code is organised: [ARCHITECTURE.md](ARCHITECTURE.md).
+Issues and pull requests are welcome. See [ARCHITECTURE.md](ARCHITECTURE.md) for an overview of the codebase.
 
 ## Requirements
 
-- Windows 11 x64 and a DirectX 12 adapter.
-- Rust 1.97.1, pinned in `rust-toolchain.toml`: `rustup` installs it on the first build.
-- Python 3 for `THIRD-PARTY-NOTICES.txt`.
-- Optional: [Inno Setup 6](https://jrsoftware.org/isinfo.php) for the setup exe, [WiX Toolset 3.14.1](https://github.com/wixtoolset/wix3/releases) for the MSI (`winget install --id WiXToolset.WiXToolset --exact`). No .NET SDK or global .NET tool is needed.
+- Windows 11 x64 with a DirectX 12-compatible adapter.
+- Rust 1.97.1, pinned in `rust-toolchain.toml` and installed automatically by `rustup` on the first build.
+- Python 3, required to generate `THIRD-PARTY-NOTICES.txt`.
+- Optional installer tools:
+  - [Inno Setup 6](https://jrsoftware.org/isinfo.php) for the setup executable.
+  - [WiX Toolset 3.14.1](https://github.com/wixtoolset/wix3/releases) for the MSI. Install with `winget install --id WiXToolset.WiXToolset --exact`.
 
-Snapix is Windows-only.
+No .NET SDK or global .NET tool is required.
 
 ## Build and run
 
-| Command | What it does |
-| --- | --- |
-| `cargo run -p snapix` | Debug build, started in the notification area |
-| `cargo build --release -p snapix` | `target\release\snapix.exe` (portable) |
-| `iscc dist\win\snapix.iss` | Setup exe in `target\installer`, after the release build |
-| `powershell -ExecutionPolicy Bypass -File scripts\build_msi.ps1 -Version 1.3.76` | MSI in `target\installer`, using the existing release exe |
-| `powershell -ExecutionPolicy Bypass -File scripts\release.ps1 <version>` | Setup exe and MSI in `target\installer` (see below) |
+| Command                                                                           | Description                                                                  |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `cargo run -p snapix`                                                             | Build and run in debug mode, in the notification area.                       |
+| `cargo build --release -p snapix`                                                 | Build the portable executable at `target\release\snapix.exe`.                |
+| `iscc dist\win\snapix.iss`                                                        | Build the setup executable in `target\installer` (requires a release build). |
+| `powershell -ExecutionPolicy Bypass -File scripts\release.ps1 -Version <version>` | Build the release executable and available installers.                       |
 
-A second start forwards its command to the running instance:
+### Command-line arguments
 
-| Command | Effect |
-| --- | --- |
-| `snapix.exe` | Start; if Snapix is already running, it shows where it is |
-| `snapix.exe --capture` | Start a capture, as the global shortcut does |
-| `snapix.exe --repeat` | Capture the last region again, without the overlay |
-| `snapix.exe --quit` | End the running instance (does nothing if none is running) |
-| `snapix.exe --lose-gpu` | Debug builds only: destroy the GPU device on purpose, to test recovery |
+Snapix allows only one running instance. Additional launches forward their commands to the existing instance.
 
-Any other argument is refused with exit code 2.
+| Command                 | Effect                                                                   |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `snapix.exe`            | Start Snapix or show the existing instance.                              |
+| `snapix.exe --capture`  | Start a capture, equivalent to the global shortcut.                      |
+| `snapix.exe --repeat`   | Capture the last region again without showing the overlay.               |
+| `snapix.exe --quit`     | Close the running instance; does nothing if none is running.             |
+| `snapix.exe --lose-gpu` | Debug builds only: deliberately destroy the GPU device to test recovery. |
 
-| Variable | Effect |
-| --- | --- |
-| `SNAPIX_LOG=debug\|info\|warn` | Log level (default `info`). The log is `snapix.log` in the data folder |
-| `SNAPIX_DATA_DIR=<folder>` | Use that folder for settings and the log |
-| `SNAPIX_INSTANCE=<suffix>` | Run an isolated instance next to the normal one (used by the tests) |
+Any other argument is rejected with exit code 2.
 
-A data folder without `settings.toml` is a first start: the welcome window opens. Delete the file to see it
-again.
+### Environment variables
 
-The logo is `assets/icon/snapix.png`. The build turns it into a 16–256 px icon, embeds it in `snapix.exe` and
-copies it next to the exe as `snapix.ico` for the MSI.
+| Variable                       | Effect                                                                                    |
+| ------------------------------ | ----------------------------------------------------------------------------------------- |
+| `SNAPIX_LOG=debug\|info\|warn` | Set the log level (default: `info`). Logs are written to `snapix.log` in the data folder. |
+| `SNAPIX_DATA_DIR=<folder>`     | Override the folder used for settings and logs.                                           |
+| `SNAPIX_INSTANCE=<suffix>`     | Run an isolated instance alongside the normal one. Primarily used by tests.               |
+
+A data folder without `settings.toml` is treated as a first launch and opens the welcome window. Delete `settings.toml` to show it again.
+
+The application icon is sourced from `assets/icon/snapix.png`. The build generates 16–256 px variants, embeds the icon in `snapix.exe` and copies it alongside the executable as `snapix.ico` for the MSI.
 
 ## Checks before a pull request
 
-Nothing runs these automatically, so run them yourself:
+Run the following checks manually before submitting a pull request. They are not executed automatically.
 
-```
+```bash
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace -q
 ```
 
-After changing dependencies, run `python scripts/third_party_notices.py` and commit
-`THIRD-PARTY-NOTICES.txt`. `python scripts/third_party_notices.py --check` tells you whether it is out of date.
+When dependencies change, regenerate and commit `THIRD-PARTY-NOTICES.txt`:
+
+```bash
+python scripts/third_party_notices.py
+```
+
+Use `python scripts/third_party_notices.py --check` to verify that the file is up to date.
 
 ## Rules for changes
 
-- Pure Rust only: no dependency that compiles C or C++. `cargo tree -i cc --workspace -e all` must stay empty.
-- `snapix-core` must not depend on Windows, the GPU or the UI.
-- Every `unsafe` block has a `// SAFETY:` comment.
-- External input (inserted images, preset files, the clipboard, forwarded commands) returns errors, never
-  panics.
-- Every text the user reads is a message in `assets/i18n/en.ftl`.
-- Tests write only to temporary folders and generate their data at run time. Don't add binary test files to
-  the repository (the fonts, the logo and `preview/` are the only binaries).
+- Pure Rust only: do not add dependencies that compile C or C++. `cargo tree -i cc --workspace -e all` must remain empty.
+- `snapix-core` must not depend on Windows APIs, the GPU or the UI.
+- Every `unsafe` block must have a `// SAFETY:` comment.
+- External input (inserted images, preset files, clipboard contents and forwarded commands) must return errors instead of panicking.
+- All user-facing text must be defined in `assets/i18n/en.ftl`.
+- Tests must use temporary folders and generate their data at runtime. Do not add binary test files to the repository. The fonts, logo and `preview/` are the only exceptions.
 
 ## Tests
 
-```
+Run tests for the entire workspace or individual packages:
+
+```bash
 cargo test --workspace -q                                 # everything
-cargo test -p snapix-core -q                              # core only, no windows
+cargo test -p snapix-core -q                              # core only, no Windows dependencies
 cargo test -p snapix-win -q                               # Windows APIs: capture, clipboard, shortcuts, OCR
 cargo test -p snapix -q                                   # app: unit tests and E2E on the real executable
 cargo test -p snapix-core --test edit -- curved_arrow     # tests whose name contains "curved_arrow"
 ```
 
-- The app's E2E tests (`app/tests/instance.rs`) start `snapix.exe` with `SNAPIX_INSTANCE` and
-  `SNAPIX_DATA_DIR`, so they never touch your running Snapix or `%APPDATA%\Snapix`.
-- `snapix-win`'s capture tests need an interactive desktop; without one they print `SKIPPED`. The OCR tests
-  print `SKIPPED` when Windows has no OCR language.
-- `SNAPIX_TEST_CLIPBOARD=1` also runs the test that writes to the real clipboard (it replaces what you
-  copied).
-- `SNAPIX_GOLDEN_DIR=<folder>` writes the golden images as PNG so you can look at them.
-- `cargo test --release` reports `a_lost_gpu_is_made_again` as ignored: `--lose-gpu` exists only in debug
-  builds.
-- `patch_timing` asserts its threshold in release builds; under a parallel run on a busy machine it can
-  fail, so rerun it alone.
+### Test requirements and limitations
 
-`scripts\overlay_check.ps1` is a manual check of the capture overlay: it starts an isolated Snapix, captures,
-drags a region and reads the clipboard back. It **takes over the mouse and the screen for about 4 s**.
+- The app's E2E tests (`app/tests/instance.rs`) launch `snapix.exe` with `SNAPIX_INSTANCE` and `SNAPIX_DATA_DIR`, keeping them isolated from your running instance and `%APPDATA%\Snapix`.
+- `snapix-win` capture tests require an interactive desktop; otherwise, they print `SKIPPED`. OCR tests are skipped when Windows has no OCR language installed.
+- `SNAPIX_TEST_CLIPBOARD=1` enables the test that writes to the real clipboard, replacing its current contents.
+- `SNAPIX_GOLDEN_DIR=<folder>` saves golden images as PNG files for inspection.
+- `cargo test --release` reports `a_lost_gpu_is_made_again` as ignored because `--lose-gpu` is available only in debug builds.
+- `patch_timing` checks its timing threshold in release builds. It may fail under parallel execution on a busy machine; rerun it individually if needed.
 
-```
+### Manual overlay check
+
+`scripts\overlay_check.ps1` provides a manual end-to-end check of the capture overlay. It starts an isolated Snapix instance, captures the screen, drags a region and reads the clipboard.
+
+**Warning:** This test takes control of the mouse and screen for approximately 4 seconds.
+
+```powershell
 powershell -STA -ExecutionPolicy Bypass -File scripts\overlay_check.ps1
 ```
 
 ## New version
 
-`powershell -ExecutionPolicy Bypass -File scripts\release.ps1 -Version 1.2.0` sets the version in
-`Cargo.toml` and `dist\win\snapix.iss`, builds `snapix.exe`, regenerates `THIRD-PARTY-NOTICES.txt` and
-writes available installers to `target\installer`. Install WiX Toolset 3.14.1 once with
-`winget install --id WiXToolset.WiXToolset --exact` to generate the MSI. The portable build is
-`target\release\snapix.exe` itself. Everything stays on your machine: the script publishes nothing.
+Use the release script to prepare a new version:
 
-To generate just the MSI from an already-built release exe, run
-`powershell -ExecutionPolicy Bypass -File scripts\build_msi.ps1 -Version 1.3.76`. This only needs
-`target\release\snapix.exe` and WiX 3.14.1 (`candle.exe`, `light.exe`, and the bundled UI extension);
-it does not rebuild Snapix or regenerate the third-party notices.
-
-Nothing is signed. To ship a signed exe inside the installers, sign `target\release\snapix.exe` before they are
-built; signing the setup exe itself: see the comments at the top of `dist\win\snapix.iss`.
-
-Check an MSI without installing it:
-
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\release.ps1 -Version 1.2.0
 ```
+
+The script:
+
+- Updates the version in `Cargo.toml` and `dist\win\snapix.iss`.
+- Builds `snapix.exe`.
+- Regenerates `THIRD-PARTY-NOTICES.txt`.
+- Generates the available installers in `target\installer`.
+
+WiX Toolset 3.14.1 must be installed to generate the MSI. Inno Setup 6 is required for the setup executable. Missing installer tools do not prevent the portable build.
+
+The portable executable is `target\release\snapix.exe`. The script performs all operations locally and does not publish anything.
+
+### Build only the MSI
+
+To generate an MSI from an existing release executable without rebuilding Snapix or regenerating third-party notices:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build_msi.ps1 -Version <version>
+```
+
+This requires:
+
+- `target\release\snapix.exe`.
+- WiX Toolset 3.14.1 (`candle.exe`, `light.exe` and the bundled UI extension).
+
+### Signing and validation
+
+Nothing is signed by default.
+
+To include a signed executable in the installers, sign `target\release\snapix.exe` before building them. For signing the setup executable itself, see the comments at the top of `dist\win\snapix.iss`.
+
+To validate an MSI without installing it:
+
+```powershell
 msiexec /a target\installer\snapix-1.2.0-x64.msi /qn TARGETDIR="%TEMP%\snapix-msi"
 ```
 
-A clean validation has no errors; the ICE69 warning on the Start menu shortcut is expected. `msiexec /a` only
-unpacks the files and changes nothing on the system. A newer MSI installs over an older one, and an
-uninstall keeps the settings in `%APPDATA%\Snapix`. The Start menu link of the "when Snapix is closed"
-shortcut (`Snapix capture.lnk`) belongs to the user, so an uninstall doesn't remove it.
+A clean validation produces no errors. The ICE69 warning on the Start menu shortcut is expected. Administrative installation (`msiexec /a`) only extracts the files and does not modify the system.
+
+### Installation and uninstallation behavior
+
+- Installing a newer MSI upgrades an existing older version.
+- Uninstalling Snapix preserves settings in `%APPDATA%\Snapix`.
+- The Start menu link for the "when Snapix is closed" shortcut (`Snapix capture.lnk`) belongs to the user and is not removed during uninstallation.
