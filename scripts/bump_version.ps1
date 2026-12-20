@@ -58,4 +58,4 @@ $utf8 = [System.Text.UTF8Encoding]::new($false)
 [IO.File]::WriteAllText($issPath, $iss, $utf8)
 [IO.File]::WriteAllText($lockPath, $lock, $utf8)
 
-Write-Host "Versione aggiornata: $oldVersion -> $newVersion"
+Write-Host "Updated version: $oldVersion -> $newVersion"
