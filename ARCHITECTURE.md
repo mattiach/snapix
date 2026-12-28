@@ -61,6 +61,9 @@ Dependencies point one way: `snapix` → `snapix-win` → `snapix-core`.
 - **Interaction** (`markup.rs`, `select.rs`, `crop.rs`, `textedit.rs`): input arrives in image coordinates;
   the toolbar, the Inspector, the menu bar and the tests press the same named buttons. The egui UI (`ui.rs`)
   draws only controls, handles and frames, never document content. Floating panels move only by their header.
+- **Tooltips** (`ui/tip.rs`): above the control they name, since the pointer's arrow covers what is below it;
+  under the arrow only where there is no room above. The toolbar starts at `style::BAR_TOP` to leave them
+  that room, and the fitted image starts below the toolbar (`style::PANEL_TOP`).
 - **Menu bar** (`menu.rs`): native Win32 menus through muda: File, Edit, View and Settings. An
   item's id is `<window id>:<action>`; `Editor::menu` runs what the item's shortcut or button does, so the keys
   are only shown as text. The toolbar holds the tools and the main actions on one row; rotate, flip and Copy
@@ -156,7 +159,8 @@ managers or from Remote Desktop redirection. The UI and the README say so.
   `i18n::negotiate` picks the closest file to the Windows languages (`zh-TW` → `zh-Hant`, `nb-NO` → `nb`).
   `settings.toml` keeps any well-formed language code; one without a file shows English.
 - The tests check that every translation has every message of `en.ftl` with the same arguments.
-- egui's fonts have no CJK or Thai glyphs: `style::add_system_fonts` adds Windows' own fonts as fallbacks,
+- The interface's font is Windows' Segoe UI (egui's Ubuntu Light is thin at small sizes). Neither has CJK
+  or Thai glyphs: `style::add_system_fonts` adds Windows' own fonts as fallbacks,
   memory-mapped, the current language's first so shared Han characters take its regional shapes.
 
 ## Errors
