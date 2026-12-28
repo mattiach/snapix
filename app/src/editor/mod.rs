@@ -50,6 +50,8 @@ pub struct View {
     /// Follows the window size (fit) until the user zooms.
     pub fitted: bool,
     pub vp: (u32, u32),
+    /// Height at the top kept clear when fitting: the toolbar and its tooltips.
+    pub top: f32,
 }
 
 impl View {
@@ -59,6 +61,7 @@ impl View {
             pan: (0.0, 0.0),
             fitted: true,
             vp,
+            top: 0.0,
         }
     }
 
@@ -71,13 +74,14 @@ impl View {
         };
         let margin = 24.0;
         let sx = (self.vp.0 as f32 - margin).max(1.0) / w.max(1.0);
-        let sy = (self.vp.1 as f32 - margin).max(1.0) / h.max(1.0);
+        let sy = (self.vp.1 as f32 - self.top - margin).max(1.0) / h.max(1.0);
         sx.min(sy).min(1.0)
     }
 
     pub fn fit(&mut self, orient: Orient, region: (f32, f32, f32, f32)) {
         self.scale = self.fit_scale(orient, region);
-        self.pan = (0.0, 0.0);
+        // centred in the room below `top`
+        self.pan = (0.0, self.top / 2.0);
         self.fitted = true;
     }
 
@@ -143,6 +147,7 @@ pub fn view_on_preview(
         pan: (cx - vw / 2.0, cy - vh / 2.0),
         fitted: false,
         vp,
+        top: 0.0,
     };
     (v.screen_from_image(orient, region), v.scale)
 }
@@ -220,6 +225,18 @@ mod tests {
             (v.scale - (976.0 / 2560.0)).abs() < 1e-6,
             "large: fits the tighter side (the width here), with the margin"
         );
+    }
+
+    #[test]
+    fn fits_below_the_toolbar() {
+        let mut v = View::new((1000, 600));
+        v.top = 100.0;
+        let (o, r) = (Orient::IDENTITY, (0.0, 0.0, 1000.0, 1000.0));
+        v.fit(o, r);
+        let t = v.screen_from_image(o, r);
+        let ((_, top), (_, bottom)) = (t.apply(0.0, 0.0), t.apply(0.0, 1000.0));
+        assert!(top >= 100.0 && bottom <= 600.0, "{top}..{bottom}");
+        assert!((top - 100.0 - (600.0 - bottom)).abs() < 1e-3, "centred in what is left");
     }
 
     #[test]

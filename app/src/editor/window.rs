@@ -333,9 +333,22 @@ impl Editor {
         }
     }
 
+    /// Height of the toolbar's strip (physical px), which the fitted image leaves clear; less in a
+    /// short window.
+    fn top(&self) -> f32 {
+        let strip = crate::style::PANEL_TOP * self.window.scale_factor() as f32;
+        strip.min(self.view.vp.1 as f32 * 0.25).round()
+    }
+
+    /// The viewport of the Beautify preview: below the toolbar.
+    fn preview_vp(&self) -> (u32, u32) {
+        (self.view.vp.0, self.view.vp.1.saturating_sub(self.top() as u32).max(1))
+    }
+
     fn transform(&mut self) -> Affine {
         let (o, r) = (self.markup.doc().orient, self.region());
         if self.view.fitted {
+            self.view.top = self.top();
             self.view.fit(o, r);
         }
         self.view.screen_from_image(o, r)
@@ -350,7 +363,9 @@ impl Editor {
             let d = self.markup.doc();
             let r = d.region();
             let region = (r.x as f32, r.y as f32, r.w as f32, r.h as f32);
-            return super::view_on_preview(self.view.vp, g.size, g.content, d.orient, region);
+            let (mut t, scale) = super::view_on_preview(self.preview_vp(), g.size, g.content, d.orient, region);
+            t.m[5] += self.top();
+            return (t, scale);
         }
         (self.transform(), self.view.scale)
     }
@@ -685,6 +700,7 @@ impl Editor {
         // Beautify view: the styled preview (its geometry is the editing view, so it comes first);
         // held during a gesture, the live document drawn over it meanwhile
         let hold = self.gesture();
+        let (preview_vp, top) = (self.preview_vp(), self.top());
         let preview = if self.beauty.shown {
             let doc = self.markup.doc().clone();
             let src = &self.source;
@@ -692,7 +708,7 @@ impl Editor {
                 &ctx,
                 Arc::as_ptr(&doc) as usize,
                 || flatten(&doc, src),
-                self.view.vp,
+                preview_vp,
                 hold,
             )
         } else {
@@ -716,10 +732,16 @@ impl Editor {
             .image
             .as_ref()
             .map(|i| if self.view.scale >= 2.0 { i.nearest } else { i.linear });
-        let shapes: Vec<_> = self.shapes.as_ref().into_iter().flat_map(|(tiles, _)| tiles.iter()).map(|(handle, at)| {
-            let [x, y, w, h] = at.map(|v| v as f32 / ppp);
-            (handle.id(), ERect::from_min_size(pos2(x, y), egui::vec2(w, h)))
-        }).collect();
+        let shapes: Vec<_> = self
+            .shapes
+            .as_ref()
+            .into_iter()
+            .flat_map(|(tiles, _)| tiles.iter())
+            .map(|(handle, at)| {
+                let [x, y, w, h] = at.map(|v| v as f32 / ppp);
+                (handle.id(), ERect::from_min_size(pos2(x, y), egui::vec2(w, h)))
+            })
+            .collect();
         let raw = self.egui.take_egui_input(&self.window);
         let mut out = None;
         let mut ask = None;
@@ -737,7 +759,7 @@ impl Editor {
             if let Some((ptex, size)) = preview {
                 // centred, one texel per physical pixel
                 let sz = egui::vec2(size[0] as f32 / ppp, size[1] as f32 / ppp);
-                let r = ERect::from_center_size(full.center(), sz);
+                let r = ERect::from_center_size(full.center() + egui::vec2(0.0, top / 2.0 / ppp), sz);
                 p.image(
                     ptex,
                     r,
@@ -770,24 +792,22 @@ impl Editor {
                 ask = beauty.panel(&ctx);
             }
             if *confirming {
-                let r = egui::Modal::new(egui::Id::unique("confirm close")).show(&ctx, |ui| {
+                let frame = crate::style::dialog(&ctx.global_style());
+                let modal = egui::Modal::new(egui::Id::unique("confirm close")).frame(frame);
+                let r = modal.show(&ctx, |ui| {
                     ui.set_max_width(380.0);
-                    ui.label(
-                        egui::RichText::new(crate::i18n::t("editor-discard-title"))
-                            .strong()
-                            .size(16.0),
-                    );
+                    ui.label(crate::style::strong(ui.ctx(), crate::i18n::t("editor-discard-title")).size(16.0));
                     ui.add(egui::Label::new(crate::i18n::t("editor-discard")).wrap());
                     ui.add_space(10.0);
-                    ui.horizontal(|ui| {
-                        if ui
-                            .add(crate::style::primary(crate::i18n::t("editor-discard-close")))
-                            .clicked()
-                        {
-                            discard = true;
-                        }
-                        if ui.button(crate::i18n::t("editor-discard-cancel")).clicked() {
+                    // keeping the work is the default; losing it takes the plain button
+                    let row = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
+                    ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        let keep = crate::style::primary(crate::i18n::t("editor-discard-cancel"));
+                        if ui.add(keep).clicked() {
                             *confirming = false;
+                        }
+                        if ui.button(crate::i18n::t("editor-discard-close")).clicked() {
+                            discard = true;
                         }
                     });
                 });
