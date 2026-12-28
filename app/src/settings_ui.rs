@@ -93,8 +93,8 @@ impl SettingsWindow {
     ) -> Result<SettingsWindow, String> {
         let attrs = Window::default_attributes()
             .with_title(t("settings-title"))
-            .with_inner_size(LogicalSize::new(600.0, 350.0))
-            .with_min_inner_size(LogicalSize::new(560.0, 350.0))
+            .with_inner_size(LogicalSize::new(680.0, 440.0))
+            .with_min_inner_size(LogicalSize::new(600.0, 400.0))
             .with_visible(false);
         let window = Arc::new(el.create_window(attrs).map_err(|e| format!("settings window: {e}"))?);
         let surface = gpu
@@ -226,7 +226,7 @@ impl SettingsWindow {
         let full = ctx.run_ui(raw, |ui| {
             egui::CentralPanel::default()
                 .frame(
-                    egui::Frame::central_panel(&ctx.style_of(egui::Theme::Dark)).inner_margin(egui::Margin::same(12)),
+                    egui::Frame::central_panel(&ctx.style_of(egui::Theme::Dark)).inner_margin(egui::Margin::same(16)),
                 )
                 .show(ui, |ui| self.ui(ui, packaged));
         });
@@ -258,8 +258,12 @@ impl SettingsWindow {
             egui::vec2(ui.available_width(), ui.spacing().interact_size.y),
             egui::Layout::left_to_right(egui::Align::BOTTOM),
             |ui| {
-                ui.heading(t("settings-title"));
-                ui.label(egui::RichText::new(format!("v{}", env!("CARGO_PKG_VERSION"))).small().weak());
+                ui.label(crate::style::strong(ui.ctx(), t("settings-title")).size(20.0));
+                ui.label(
+                    egui::RichText::new(format!("v{}", env!("CARGO_PKG_VERSION")))
+                        .small()
+                        .weak(),
+                );
             },
         );
         ui.add_space(4.0);
@@ -290,7 +294,9 @@ impl SettingsWindow {
             });
         ui.separator();
         ui.add_space(4.0);
-        ui.horizontal(|ui| {
+        // against the right edge, the default action last; what happened on their left
+        let row = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
+        ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let ok = problem.is_none() && !self.recording();
             if ui.add_enabled(ok, crate::style::primary(t("settings-save"))).clicked() {
                 self.draft.capture_hotkey = self.capture.value;
@@ -310,13 +316,15 @@ impl SettingsWindow {
                 } else {
                     egui::Color32::from_rgb(0x60, 0xC0, 0x80)
                 };
-                ui.colored_label(c, m);
+                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    ui.add(egui::Label::new(egui::RichText::new(m).color(c)).wrap());
+                });
             }
         });
     }
 
     fn sections(&mut self, ui: &mut egui::Ui, packaged: bool, problem: Option<&str>, active: usize) {
-        let grid = |id: &str| egui::Grid::new(id.to_string()).num_columns(2).spacing([16.0, 8.0]);
+        let grid = |id: &str| egui::Grid::new(id.to_string()).num_columns(2).spacing([20.0, 8.0]);
         // General first: the language is the first thing someone looks for
         if active == 0 {
             grid("general").show(ui, |ui| {
@@ -362,11 +370,8 @@ impl SettingsWindow {
                     if self.capture.value.is_none() {
                         note(ui, "settings-hotkey-none-note");
                     }
-                    if ui
-                        .link(t("settings-free-printscreen"))
-                        .on_hover_text(t("settings-free-printscreen-tip"))
-                        .clicked()
-                    {
+                    let link = ui.link(t("settings-free-printscreen"));
+                    if crate::ui::tip::tip(link, t("settings-free-printscreen-tip"), "").clicked() {
                         snapix_win::autostart::open_settings_page("ms-settings:easeofaccess-keyboard");
                     }
                 });
