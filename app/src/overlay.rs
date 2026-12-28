@@ -7,7 +7,7 @@
 
 use crate::gpu::{Gpu, Painter, SURFACE_FORMAT};
 use crate::i18n::t;
-use crate::style::{ACCENT, bar};
+use crate::style::{ACCENT, BAR_TOP, bar};
 use crate::worker::Shot;
 use egui::{Color32, Rect as ERect, Stroke, pos2, vec2};
 use snapix_core::desktop::Rect;
@@ -321,7 +321,7 @@ impl Session {
             }
             if show_bar {
                 egui::Area::new(egui::Id::unique("mode-bar"))
-                    .anchor(egui::Align2::CENTER_TOP, vec2(0.0, 16.0))
+                    .anchor(egui::Align2::CENTER_TOP, vec2(0.0, BAR_TOP))
                     .show(&ctx, |ui| {
                         bar(ui.style()).show(ui, |ui| {
                             ui.horizontal(|ui| {
@@ -330,7 +330,11 @@ impl Session {
                                     (Mode::Window, "overlay-window"),
                                     (Mode::Screen, "overlay-screen"),
                                 ] {
-                                    if ui.selectable_label(mode == md, t(id)).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                                    if ui
+                                        .selectable_label(mode == md, t(id))
+                                        .on_hover_cursor(egui::CursorIcon::PointingHand)
+                                        .clicked()
+                                    {
                                         chosen_mode = Some(md);
                                     }
                                 }
@@ -338,7 +342,9 @@ impl Session {
                                 if ui.button(t("overlay-all-screens")).clicked() {
                                     all_screens = true;
                                 }
-                                if ui.button(t("overlay-cancel")).on_hover_text("Esc").clicked() {
+                                if crate::ui::tip::tip(ui.button(t("overlay-cancel")), t("overlay-cancel"), "Esc")
+                                    .clicked()
+                                {
                                     cancel = true;
                                 }
                             });
