@@ -9,7 +9,8 @@ use crate::i18n::{t, tf};
 use egui::{Color32, Pos2, Stroke};
 use snapix_core::edit::*;
 
-use crate::style::ACCENT;
+use crate::style::{ACCENT, BAR_TOP, PANEL_TOP};
+use crate::ui::tip::tip;
 
 /// Image point → egui position (screen px / pixels per point).
 fn to_pos(t: &Affine, ppp: f32, p: PointF) -> Pos2 {
@@ -41,7 +42,7 @@ fn toolbar(ctx: &egui::Context, m: &mut Markup, out: &mut Option<Out>, beauty: &
     // moved only by its grip; the offset is kept for the window's life
     let offset = ctx.data(|d| d.get_temp::<egui::Vec2>(id)).unwrap_or_default();
     egui::Area::new(id)
-        .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, 6.0) + offset)
+        .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, BAR_TOP) + offset)
         .movable(false)
         .show(ctx, |ui| {
             crate::style::bar(ui.style()).show(ui, |ui| {
@@ -50,22 +51,27 @@ fn toolbar(ctx: &egui::Context, m: &mut Markup, out: &mut Option<Out>, beauty: &
                 ui.horizontal(|ui| {
                     grip(ui, id, offset);
                     // Edit / Beautify: the two views of the editor
-                    if ui.selectable_label(!*beauty, t("editor-mode-edit")).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
-                        *beauty = false;
-                    }
                     if ui
-                        .selectable_label(*beauty, t("editor-mode-beauty"))
+                        .selectable_label(!*beauty, t("editor-mode-edit"))
                         .on_hover_cursor(egui::CursorIcon::PointingHand)
-                        .on_hover_text(t("beauty-tip"))
                         .clicked()
                     {
+                        *beauty = false;
+                    }
+                    let mode = ui
+                        .selectable_label(*beauty, t("editor-mode-beauty"))
+                        .on_hover_cursor(egui::CursorIcon::PointingHand);
+                    if tip(mode, t("beauty-tip"), "").clicked() {
                         enter_beauty(m, beauty);
                     }
                     ui.separator();
-                    {
-                        for (tool, icon, id, key) in [
+                    // what the tools do, in groups: choose, draw, work on the image itself
+                    let groups: [&[(Tool, Icon, &str, &str)]; 3] = [
+                        &[
                             (Tool::Select, Icon::Select, "markup-tool-select", "V"),
                             (Tool::Crop, Icon::Crop, "markup-tool-crop", "C"),
+                        ],
+                        &[
                             (Tool::Draw(ShapeKind::Rect), Icon::Rect, "markup-tool-rect", "R"),
                             (
                                 Tool::Draw(ShapeKind::Ellipse),
@@ -90,21 +96,24 @@ fn toolbar(ctx: &egui::Context, m: &mut Markup, out: &mut Option<Out>, beauty: &
                                 "markup-tool-spotlight",
                                 "",
                             ),
+                        ],
+                        &[
                             (Tool::Redact, Icon::Blur, "markup-tool-redact", "B"),
                             (Tool::Adjust, Icon::Adjust, "markup-tool-adjust", ""),
-                        ] {
-                            let tip = if key.is_empty() {
-                                t(id)
-                            } else {
-                                format!("{} ({key})", t(id))
-                            };
-                            if icons::button(ui, icon, m.tool == tool, tip).clicked() {
+                        ],
+                    ];
+                    for (i, group) in groups.into_iter().enumerate() {
+                        if i > 0 {
+                            ui.separator();
+                        }
+                        for &(tool, icon, id, key) in group {
+                            if icons::button(ui, icon, m.tool == tool, t(id), key).clicked() {
                                 m.set_tool(tool);
                             }
                         }
-                        if icons::button(ui, Icon::Image, false, t("markup-insert-image")).clicked() {
-                            *out = Some(m.button("insert-image"));
-                        }
+                    }
+                    if icons::button(ui, Icon::Image, false, t("markup-insert-image"), "").clicked() {
+                        *out = Some(m.button("insert-image"));
                     }
                     // rotate and flip are in the View menu: the bar stays one row in every language
                     ui.separator();
@@ -112,23 +121,19 @@ fn toolbar(ctx: &egui::Context, m: &mut Markup, out: &mut Option<Out>, beauty: &
                         (Icon::Undo, "markup-undo", "Ctrl+Z", m.history.can_undo()),
                         (Icon::Redo, "markup-redo", "Ctrl+Y", m.history.can_redo()),
                     ] {
-                        let r =
-                            ui.add_enabled_ui(can, |ui| icons::button(ui, icon, false, format!("{} ({key})", t(id))));
+                        let r = ui.add_enabled_ui(can, |ui| icons::button(ui, icon, false, t(id), key));
                         if r.inner.clicked() {
                             if icon == Icon::Undo { m.undo() } else { m.redo() }
                         }
                     }
                     ui.separator();
                     ui.spacing_mut().item_spacing.x = 6.0;
-                    if icons::button(ui, Icon::Copy, false, format!("{} (Ctrl+C)", t("markup-copy"))).clicked() {
+                    if icons::button(ui, Icon::Copy, false, t("markup-copy"), "Ctrl+C").clicked() {
                         *out = Some(m.button("copy"));
                     }
                     // the main action: saving (closing is the window's own button)
-                    if ui
-                        .add(crate::style::primary(t("markup-export")))
-                        .on_hover_text("Ctrl+S")
-                        .clicked()
-                    {
+                    let export = ui.add(crate::style::primary(t("markup-export")));
+                    if tip(export, t("markup-export"), "Ctrl+S").clicked() {
                         *out = Some(m.button("export"));
                     }
                 });
@@ -148,12 +153,12 @@ pub(crate) fn enter_beauty(m: &mut Markup, beauty: &mut bool) {
 
 /// The handle at the left end of the toolbar: dragging it moves the bar, kept on screen.
 fn grip(ui: &mut egui::Ui, id: egui::Id, offset: egui::Vec2) {
-    let (rect, resp) = ui.allocate_exact_size(egui::vec2(14.0, 26.0), egui::Sense::drag());
-    let resp = resp.on_hover_text(t("markup-move-bar"));
+    let (rect, resp) = ui.allocate_exact_size(egui::vec2(14.0, 28.0), egui::Sense::drag());
+    let resp = tip(resp, t("markup-move-bar"), "");
     let color = ui.style().interact(&resp).fg_stroke.color;
     crate::ui::icons::paint(
         ui.painter(),
-        rect.shrink2(egui::vec2(3.0, 7.0)),
+        rect.shrink2(egui::vec2(3.0, 8.0)),
         crate::ui::icons::Icon::Grip,
         color,
     );
@@ -173,13 +178,15 @@ pub(crate) fn panel_header(ui: &mut egui::Ui, id: egui::Id, title: &str) {
     let color = ui.style().interact(&resp).fg_stroke.color;
     let grip = egui::Rect::from_min_size(rect.min + egui::vec2(2.0, 5.0), egui::vec2(8.0, 14.0));
     crate::ui::icons::paint(ui.painter(), grip, crate::ui::icons::Icon::Grip, color);
-    ui.painter().text(
-        rect.left_center() + egui::vec2(18.0, 0.0),
-        egui::Align2::LEFT_CENTER,
-        title,
-        egui::FontId::proportional(14.0),
-        color,
+    let title = crate::style::strong(ui.ctx(), title).size(15.0);
+    let galley = egui::WidgetText::from(title).into_galley(
+        ui,
+        Some(egui::TextWrapMode::Truncate),
+        rect.width() - 18.0,
+        egui::TextStyle::Body,
     );
+    let at = egui::Align2::LEFT_CENTER.anchor_size(rect.left_center() + egui::vec2(18.0, 0.0), galley.size());
+    ui.painter().galley(at.min, galley, color);
     drag_moves(ui, &resp, id, offset);
     ui.separator();
 }
@@ -213,13 +220,16 @@ fn inspector(ctx: &egui::Context, m: &mut Markup) {
     egui::Window::new(t("markup-inspector"))
         .id(id)
         // starts at the top right; dragged off the shapes by its header only
-        .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-12.0, 56.0) + drag_offset(ctx, id))
+        .anchor(
+            egui::Align2::RIGHT_TOP,
+            egui::vec2(-12.0, PANEL_TOP) + drag_offset(ctx, id),
+        )
         .movable(false)
         .resizable(false)
         .title_bar(false)
         .show(ctx, |ui| {
-            ui.set_width(236.0);
-            panel_header(ui, id, &t("markup-inspector"));
+            ui.set_width(PANEL_WIDTH);
+            panel_header(ui, id, &heading(m));
             if m.tool == Tool::Crop {
                 crop_panel(ui, m);
                 return;
@@ -236,15 +246,6 @@ fn inspector(ctx: &egui::Context, m: &mut Markup) {
                         _ => None,
                     });
                     if let Some(s) = first {
-                        let n = m.sel.ids.len();
-                        title(
-                            ui,
-                            &if n == 1 {
-                                t(kind_id(s.geom.kind()))
-                            } else {
-                                tf("markup-n-selected", &[("n", &n.to_string())])
-                            },
-                        );
                         let mixed = m.sel.ids.iter().any(|id| match doc.find(*id) {
                             Some(ObjRef::Shape(i)) => doc.shapes[i].style != s.style,
                             _ => false,
@@ -262,48 +263,60 @@ fn inspector(ctx: &egui::Context, m: &mut Markup) {
                         _ => None,
                     });
                     if let Some(r) = first {
-                        let n = m.sel.ids.len();
-                        title(
-                            ui,
-                            &if n == 1 {
-                                t("markup-kind-redaction")
-                            } else {
-                                tf("markup-n-selected", &[("n", &n.to_string())])
-                            },
-                        );
                         redaction_editor(ui, m, &r.kind, matches!(r.area, Area::Ellipse { .. }));
                     }
                     selection_buttons(ui, m);
                 }
                 SelKind::Mixed => {
-                    title(ui, &tf("markup-n-selected", &[("n", &m.sel.ids.len().to_string())]));
                     selection_buttons(ui, m);
                 }
                 SelKind::Nothing => match m.tool {
                     Tool::Redact => {
-                        title(ui, &t("markup-tool-redact"));
                         let (k, e) = (m.redact_kind.clone(), m.redact_ellipse);
                         redaction_editor(ui, m, &k, e);
                     }
                     Tool::Text => {
-                        title(ui, &t("markup-tool-text"));
                         let st = m.style_for(ShapeKind::Text);
                         style_editor(ui, m, &st, None);
                         let (f, a) = m.text_font.clone();
                         font_editor(ui, m, &f, a);
                     }
                     Tool::Draw(kind) => {
-                        title(ui, &t(kind_id(kind)));
                         let st = m.style_for(kind);
                         style_editor(ui, m, &st, None);
                     }
                     _ => {
-                        title(ui, &t("markup-inspector"));
                         ui.label(egui::RichText::new(t("markup-hint")).weak());
                     }
                 },
             }
         });
+}
+
+/// Width of the Inspector's content (pt).
+const PANEL_WIDTH: f32 = 264.0;
+
+/// The panel's heading: what is selected, else the tool in use.
+fn heading(m: &Markup) -> String {
+    match m.tool {
+        Tool::Crop => return t("markup-tool-crop"),
+        Tool::Adjust => return t("markup-tool-adjust"),
+        _ => {}
+    }
+    let doc = m.doc();
+    if let [id] = m.sel.ids[..] {
+        return t(match doc.find(id) {
+            Some(ObjRef::Shape(i)) => kind_id(doc.shapes[i].geom.kind()),
+            _ => "markup-kind-redaction",
+        });
+    }
+    match (m.sel.ids.len(), m.tool) {
+        (n @ 1.., _) => tf("markup-n-selected", &[("n", &n.to_string())]),
+        (_, Tool::Redact) => t("markup-tool-redact"),
+        (_, Tool::Text) => t("markup-tool-text"),
+        (_, Tool::Draw(kind)) => t(kind_id(kind)),
+        _ => t("markup-inspector"),
+    }
 }
 
 /// Message id of a shape kind's name.
@@ -321,12 +334,6 @@ fn kind_id(k: ShapeKind) -> &'static str {
         ShapeKind::Spotlight => "markup-kind-spotlight",
         ShapeKind::Image => "markup-kind-image",
     }
-}
-
-/// The panel's heading: what is selected (or the tool), then a rule.
-fn title(ui: &mut egui::Ui, text: &str) {
-    ui.label(egui::RichText::new(text).strong().size(15.0));
-    ui.separator();
 }
 
 /// The panel's footer: Delete and Duplicate on the left, Confirm (while the element just inserted
@@ -348,14 +355,35 @@ fn selection_buttons(ui: &mut egui::Ui, m: &mut Markup) {
         if confirming {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let key = if m.editing.is_some() { "Ctrl+Enter" } else { "Enter" };
-                if ui
-                    .add(crate::style::primary(t("markup-confirm")))
-                    .on_hover_text(key)
-                    .clicked()
-                {
+                let confirm = ui.add(crate::style::primary(t("markup-confirm")));
+                if tip(confirm, t("markup-confirm"), key).clicked() {
                     m.confirm();
                 }
             });
+        }
+    });
+}
+
+/// A colour of the style: its swatch and, when it can be left out, the box that turns it on.
+fn colour_row(ui: &mut egui::Ui, name: String, colour: &mut Option<Color>, default: Color, optional: bool) {
+    control_row(ui, name, |ui, label| {
+        let mut on = colour.is_some();
+        if optional {
+            let on_box = ui
+                .checkbox(&mut on, "")
+                .labelled_by(label)
+                .on_hover_cursor(egui::CursorIcon::PointingHand);
+            if on_box.changed() {
+                *colour = on.then_some(default);
+            }
+        }
+        // left of the box, which stays put when the colour comes and goes
+        if let Some(c) = colour {
+            let mut rgb = [c.r, c.g, c.b];
+            let swatch = crate::ui::color::edit_button(ui, &mut rgb).labelled_by(label);
+            if swatch.changed() {
+                *colour = Some(Color::rgb(rgb[0], rgb[1], rgb[2]));
+            }
         }
     });
 }
@@ -380,86 +408,45 @@ fn style_editor(ui: &mut egui::Ui, m: &mut Markup, st: &Style, geom: Option<&Geo
         Some(ShapeKind::Line | ShapeKind::Arrow | ShapeKind::Pen | ShapeKind::Highlight | ShapeKind::Loupe)
     );
     let mut next = st.clone();
-    egui::Grid::new("markup style")
-        .num_columns(2)
-        .spacing([10.0, 6.0])
-        .show(ui, |ui| {
-            if !is_image && !is_spot {
-                ui.label(t(if is_text {
-                    "markup-text-colour"
-                } else if is_counter {
-                    "markup-counter-disc"
-                } else {
-                    "markup-stroke"
-                }));
-                ui.horizontal(|ui| {
-                    let mut on = next.stroke.is_some();
-                    if !line_like
-                        && !is_text
-                        && !is_counter
-                        && ui
-                            .checkbox(&mut on, "")
-                            .on_hover_cursor(egui::CursorIcon::PointingHand)
-                            .changed()
-                    {
-                        next.stroke = on.then_some(st.stroke.unwrap_or(Color::rgb(0xE5, 0x39, 0x35)));
-                    }
-                    if let Some(c) = next.stroke {
-                        let mut rgb = [c.r, c.g, c.b];
-                        if crate::ui::color::edit_button(ui, &mut rgb).changed() {
-                            next.stroke = Some(Color::rgb(rgb[0], rgb[1], rgb[2]));
-                        }
-                    }
-                });
-                ui.end_row();
-            }
-            if !line_like && !is_image {
-                ui.label(t(if is_text {
-                    "markup-text-background"
-                } else if is_counter {
-                    "markup-counter-number"
-                } else if is_spot {
-                    "markup-spotlight-colour"
-                } else {
-                    "markup-fill"
-                }));
-                ui.horizontal(|ui| {
-                    let mut on = next.fill.is_some();
-                    // a spotlight without its colour would do nothing
-                    if !is_spot
-                        && ui
-                            .checkbox(&mut on, "")
-                            .on_hover_cursor(egui::CursorIcon::PointingHand)
-                            .changed()
-                    {
-                        next.fill = on.then_some(st.fill.unwrap_or(Color::rgb(255, 255, 255)));
-                    }
-                    if let Some(c) = next.fill {
-                        let mut rgb = [c.r, c.g, c.b];
-                        if crate::ui::color::edit_button(ui, &mut rgb).changed() {
-                            next.fill = Some(Color::rgb(rgb[0], rgb[1], rgb[2]));
-                        }
-                    }
-                });
-                ui.end_row();
-            }
-            if !is_text && !is_image && !is_counter && !is_spot {
-                ui.label(t("markup-width"));
-                ui.add(egui::Slider::new(&mut next.width, 1.0..=40.0).suffix(" px"))
-                    .on_hover_cursor(egui::CursorIcon::PointingHand);
-                ui.end_row();
-            }
-            ui.label(t("markup-opacity"));
-            let mut pct = (next.opacity * 100.0).round();
-            if ui
-                .add(egui::Slider::new(&mut pct, 0.0..=100.0).suffix(" %"))
-                .on_hover_cursor(egui::CursorIcon::PointingHand)
-                .changed()
-            {
-                next.opacity = pct / 100.0;
-            }
-            ui.end_row();
+    if !is_image && !is_spot {
+        let name = t(if is_text {
+            "markup-text-colour"
+        } else if is_counter {
+            "markup-counter-disc"
+        } else {
+            "markup-stroke"
         });
+        let default = st.stroke.unwrap_or(Color::rgb(0xE5, 0x39, 0x35));
+        colour_row(
+            ui,
+            name,
+            &mut next.stroke,
+            default,
+            !line_like && !is_text && !is_counter,
+        );
+    }
+    if !line_like && !is_image {
+        let name = t(if is_text {
+            "markup-text-background"
+        } else if is_counter {
+            "markup-counter-number"
+        } else if is_spot {
+            "markup-spotlight-colour"
+        } else {
+            "markup-fill"
+        });
+        let default = st.fill.unwrap_or(Color::rgb(255, 255, 255));
+        // a spotlight without its colour would do nothing
+        colour_row(ui, name, &mut next.fill, default, !is_spot);
+    }
+    if !is_text && !is_image && !is_counter && !is_spot {
+        value_row(ui, t("markup-width"), &mut next.width, Scale::whole(1.0..=40.0, " px"));
+    }
+    let mut pct = (next.opacity * 100.0).round();
+    let opacity = value_row(ui, t("markup-opacity"), &mut pct, Scale::whole(0.0..=100.0, " %"));
+    if opacity.0.changed() {
+        next.opacity = pct / 100.0;
+    }
     if matches!(kind, Some(ShapeKind::Rect | ShapeKind::Ellipse))
         && next.fill.is_some_and(|c| c.a == 255)
         && next.opacity >= 1.0
@@ -475,34 +462,30 @@ fn style_editor(ui: &mut egui::Ui, m: &mut Markup, st: &Style, geom: Option<&Geo
     match geom {
         Some(Geom::Rect { corner_radius, .. }) => {
             let mut r = *corner_radius;
-            ui.horizontal(|ui| {
-                ui.label(t("markup-corners"));
-                if ui
-                    .add(egui::Slider::new(&mut r, 0.0..=100.0).suffix(" px"))
-                    .on_hover_cursor(egui::CursorIcon::PointingHand)
-                    .changed()
-                {
-                    start_gesture(m);
-                    m.set_geom(&move |g| match g {
-                        Geom::Rect { rect, rotation, .. } => Some(Geom::Rect {
-                            rect: *rect,
-                            rotation: *rotation,
-                            corner_radius: r,
-                        }),
-                        _ => None,
-                    });
-                }
-            });
+            if value_row(ui, t("markup-corners"), &mut r, Scale::whole(0.0..=100.0, " px"))
+                .0
+                .changed()
+            {
+                start_gesture(m);
+                m.set_geom(&move |g| match g {
+                    Geom::Rect { rect, rotation, .. } => Some(Geom::Rect {
+                        rect: *rect,
+                        rotation: *rotation,
+                        corner_radius: r,
+                    }),
+                    _ => None,
+                });
+            }
         }
         Some(Geom::Arrow { heads, bend, .. }) => {
             let (mut both, mut curve) = (*heads == ArrowHeads::Both, (*bend * 100.0).round());
-            let mut held = false;
-            ui.horizontal(|ui| {
-                ui.label(t("markup-arrow-curve"));
-                held = ui
-                    .add(egui::Slider::new(&mut curve, -50.0..=50.0).suffix(" %"))
-                    .dragged();
-            });
+            let curve_row = value_row(
+                ui,
+                t("markup-arrow-curve"),
+                &mut curve,
+                Scale::whole(-50.0..=50.0, " %"),
+            );
+            let held = curve_row.0.dragged();
             ui.checkbox(&mut both, t("markup-arrow-both"))
                 .on_hover_cursor(egui::CursorIcon::PointingHand);
             let (h, k) = (if both { ArrowHeads::Both } else { ArrowHeads::End }, curve / 100.0);
@@ -542,9 +525,8 @@ fn style_editor(ui: &mut egui::Ui, m: &mut Markup, st: &Style, geom: Option<&Geo
         // the number can be changed (after deleting one, to close the gap)
         Some(Geom::Counter { n, .. }) => {
             let mut v = *n;
-            ui.horizontal(|ui| {
-                ui.label(t("markup-counter-value"));
-                let r = ui.add(egui::DragValue::new(&mut v).range(1..=999));
+            control_row(ui, t("markup-counter-value"), |ui, label| {
+                let r = ui.add(egui::DragValue::new(&mut v).range(1..=999)).labelled_by(label);
                 if r.changed() {
                     // dragging the value: one undo step for the whole drag
                     if r.dragged() {
@@ -563,95 +545,185 @@ fn style_editor(ui: &mut egui::Ui, m: &mut Markup, st: &Style, geom: Option<&Geo
         }
         Some(Geom::Loupe { zoom, .. }) => {
             let mut z = *zoom;
-            ui.horizontal(|ui| {
-                ui.label(t("markup-loupe-zoom"));
-                let r = ui
-                    .add(egui::Slider::new(&mut z, 2.0..=4.0).suffix("×"))
-                    .on_hover_cursor(egui::CursorIcon::PointingHand);
-                if r.changed() {
-                    if r.dragged() {
-                        start_gesture(m);
-                    }
-                    m.set_geom(&move |g| match g {
-                        Geom::Loupe { center, radius, .. } => Some(Geom::Loupe {
-                            center: *center,
-                            radius: *radius,
-                            zoom: z,
-                        }),
-                        _ => None,
-                    });
+            let scale = Scale {
+                step: 0.1,
+                decimals: 1,
+                ..Scale::whole(2.0..=4.0, "×")
+            };
+            let (r, _) = value_row(ui, t("markup-loupe-zoom"), &mut z, scale);
+            if r.changed() {
+                if r.dragged() {
+                    start_gesture(m);
                 }
-            });
+                m.set_geom(&move |g| match g {
+                    Geom::Loupe { center, radius, .. } => Some(Geom::Loupe {
+                        center: *center,
+                        radius: *radius,
+                        zoom: z,
+                    }),
+                    _ => None,
+                });
+            }
         }
         _ => {}
     }
+}
+
+/// What a `value_row` slider moves over.
+pub(super) struct Scale<'a, N> {
+    pub(super) range: std::ops::RangeInclusive<N>,
+    pub(super) unit: &'a str,
+    pub(super) step: f64,
+    pub(super) decimals: usize,
+    pub(super) logarithmic: bool,
+}
+
+impl<'a, N> Scale<'a, N> {
+    /// Whole numbers.
+    pub(super) fn whole(range: std::ops::RangeInclusive<N>, unit: &'a str) -> Self {
+        Scale {
+            range,
+            unit,
+            step: 1.0,
+            decimals: 0,
+            logarithmic: false,
+        }
+    }
+}
+
+/// A named value: name and number (dragged or typed) on one line, the slider under them as wide as
+/// the panel, so long names in any language never squeeze it. Also true when the slider was
+/// double-clicked.
+pub(super) fn value_row<N: egui::emath::Numeric>(
+    ui: &mut egui::Ui,
+    name: String,
+    value: &mut N,
+    scale: Scale<N>,
+) -> (egui::Response, bool) {
+    ui.vertical(|ui| {
+        ui.spacing_mut().item_spacing.y = 1.0;
+        let number = ui
+            .horizontal(|ui| {
+                ui.label(name.as_str());
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.add(
+                        egui::DragValue::new(value)
+                            .range(scale.range.clone())
+                            .suffix(scale.unit)
+                            .clamp_existing_to_range(false)
+                            .speed(scale.step * 0.25)
+                            .fixed_decimals(scale.decimals),
+                    )
+                })
+                .inner
+            })
+            .inner;
+        ui.spacing_mut().slider_width = ui.available_width();
+        ui.spacing_mut().interact_size.y = 18.0;
+        // filled from the start only where the start is zero: neutral must not look half full
+        let from_zero = scale.range.start().to_f64() >= 0.0;
+        let slider = ui
+            .add(
+                egui::Slider::new(value, scale.range)
+                    .show_value(false)
+                    // showing a value must not round it: that would be an edit of the document
+                    .clamping(egui::SliderClamping::Edits)
+                    .trailing_fill(from_zero)
+                    .step_by(scale.step)
+                    .logarithmic(scale.logarithmic),
+            )
+            .on_hover_cursor(egui::CursorIcon::PointingHand);
+        slider.widget_info(|| egui::WidgetInfo::slider(ui.is_enabled(), value.to_f64(), name.as_str()));
+        // the slider senses drags only
+        let reset = slider.hovered() && ui.input(|i| i.pointer.button_double_clicked(egui::PointerButton::Primary));
+        (slider | number, reset)
+    })
+    .inner
+}
+
+/// A row of the panel: its name, then its controls against the right edge.
+pub(super) fn control_row(ui: &mut egui::Ui, name: String, add: impl FnOnce(&mut egui::Ui, egui::Id)) {
+    ui.horizontal(|ui| {
+        let label = ui.label(name).id;
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| add(ui, label));
+    });
 }
 
 fn note(ui: &mut egui::Ui, id: &str) {
     ui.add(egui::Label::new(egui::RichText::new(t(id)).small().weak()).wrap());
 }
 
+fn same_mode(a: &RedactKind, b: &RedactKind) -> bool {
+    std::mem::discriminant(a) == std::mem::discriminant(b)
+}
+
+/// A few exclusive choices as equal segments across the panel; true when another one was picked.
+/// Names too long for a segment get a line each.
+fn choice(ui: &mut egui::Ui, value: &mut usize, names: &[String]) -> bool {
+    let before = *value;
+    let gap = 4.0;
+    let n = names.len() as f32;
+    let segment = (ui.available_width() - gap * (n - 1.0)) / n;
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    let widest = names
+        .iter()
+        .map(|s| ui.fonts_mut(|f| f.layout_no_wrap(s.clone(), font.clone(), Color32::WHITE).size().x))
+        .fold(0.0, f32::max);
+    let fits = widest + 2.0 * ui.spacing().button_padding.x <= segment;
+    let size = egui::vec2(if fits { segment } else { ui.available_width() }, 26.0);
+    let draw = |ui: &mut egui::Ui| {
+        ui.spacing_mut().item_spacing = egui::vec2(gap, gap);
+        for (i, name) in names.iter().enumerate() {
+            let button = egui::Button::selectable(*value == i, name.as_str())
+                .frame_when_inactive(true)
+                .min_size(size);
+            if ui.add(button).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                *value = i;
+            }
+        }
+    };
+    if fits {
+        ui.horizontal(draw);
+    } else {
+        ui.vertical(draw);
+    }
+    *value != before
+}
+
 /// Mode, intensity/colour and shape of redactions, with the protection text of the mode.
 fn redaction_editor(ui: &mut egui::Ui, m: &mut Markup, kind: &RedactKind, ellipse: bool) {
     let (mut k, mut e) = (kind.clone(), ellipse);
     let mut held = false;
-    egui::Grid::new("redaction")
-        .num_columns(2)
-        .spacing([10.0, 6.0])
-        .show(ui, |ui| {
-            ui.label(t("markup-redact-mode"));
-            let (mut mode, selected) = match k {
-                RedactKind::Blur { .. } => (0, t("markup-redact-blur")),
-                RedactKind::Pixelate { .. } => (1, t("markup-redact-pixelate")),
-                RedactKind::Solid { .. } => (2, t("markup-redact-solid")),
-            };
-            egui::ComboBox::from_id_salt("redaction mode")
-                .selected_text(selected)
-                .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut mode, 0, t("markup-redact-blur"))
-                        .on_hover_cursor(egui::CursorIcon::PointingHand);
-                    ui.selectable_value(&mut mode, 1, t("markup-redact-pixelate"))
-                        .on_hover_cursor(egui::CursorIcon::PointingHand);
-                    ui.selectable_value(&mut mode, 2, t("markup-redact-solid"))
-                        .on_hover_cursor(egui::CursorIcon::PointingHand);
-                })
-                .response
-                .on_hover_cursor(egui::CursorIcon::PointingHand);
-            k = match mode {
-                0 if !matches!(k, RedactKind::Blur { .. }) => RedactKind::Blur { radius: 20.0 },
-                1 if !matches!(k, RedactKind::Pixelate { .. }) => RedactKind::Pixelate { block: 16 },
-                2 if !matches!(k, RedactKind::Solid { .. }) => RedactKind::Solid { color: [0, 0, 0] },
-                _ => k.clone(),
-            };
-            ui.end_row();
-            match &mut k {
-                RedactKind::Blur { radius } => {
-                    ui.label(t("markup-redact-radius"));
-                    held = ui
-                        .add(egui::Slider::new(radius, 1.0..=100.0).suffix(" px"))
-                        .on_hover_cursor(egui::CursorIcon::PointingHand)
-                        .dragged();
-                }
-                RedactKind::Pixelate { block } => {
-                    ui.label(t("markup-redact-block"));
-                    held = ui
-                        .add(egui::Slider::new(block, 2..=100).suffix(" px"))
-                        .on_hover_cursor(egui::CursorIcon::PointingHand)
-                        .dragged();
-                }
-                RedactKind::Solid { color } => {
-                    ui.label(t("markup-redact-colour"));
-                    crate::ui::color::edit_button(ui, color);
-                }
-            }
-            ui.end_row();
-            ui.label(t("markup-redact-shape"));
-            ui.horizontal(|ui| {
-                ui.selectable_value(&mut e, false, t("markup-kind-rect")).on_hover_cursor(egui::CursorIcon::PointingHand);
-                ui.selectable_value(&mut e, true, t("markup-kind-ellipse")).on_hover_cursor(egui::CursorIcon::PointingHand);
-            });
-            ui.end_row();
-        });
+    // the three modes side by side: what each protects is said below
+    ui.label(t("markup-redact-mode"));
+    let modes = [
+        ("markup-redact-solid", RedactKind::Solid { color: [0, 0, 0] }),
+        ("markup-redact-blur", RedactKind::Blur { radius: 20.0 }),
+        ("markup-redact-pixelate", RedactKind::Pixelate { block: 16 }),
+    ];
+    let mut mode = modes.iter().position(|(_, d)| same_mode(d, &k)).unwrap_or(0);
+    if choice(ui, &mut mode, &modes.each_ref().map(|(id, _)| t(id))) {
+        k = modes[mode].1.clone();
+    }
+    match &mut k {
+        RedactKind::Blur { radius } => {
+            let r = value_row(ui, t("markup-redact-radius"), radius, Scale::whole(1.0..=100.0, " px"));
+            held = r.0.dragged();
+        }
+        RedactKind::Pixelate { block } => {
+            let r = value_row(ui, t("markup-redact-block"), block, Scale::whole(2..=100, " px"));
+            held = r.0.dragged();
+        }
+        RedactKind::Solid { color } => control_row(ui, t("markup-redact-colour"), |ui, label| {
+            crate::ui::color::edit_button(ui, color).labelled_by(label);
+        }),
+    }
+    ui.label(t("markup-redact-shape"));
+    let mut shape = usize::from(e);
+    if choice(ui, &mut shape, &[t("markup-kind-rect"), t("markup-kind-ellipse")]) {
+        e = shape == 1;
+    }
+    ui.add_space(2.0);
     note(
         ui,
         match k {
@@ -675,56 +747,50 @@ fn redaction_editor(ui: &mut egui::Ui, m: &mut Markup, kind: &RedactKind, ellips
 fn font_editor(ui: &mut egui::Ui, m: &mut Markup, font: &FontSpec, align: TextAlign) {
     let (mut f, mut a) = (font.clone(), align);
     let mut held = false;
-    egui::Grid::new("font")
-        .num_columns(2)
-        .spacing([10.0, 6.0])
-        .show(ui, |ui| {
-            ui.label(t("markup-font"));
-            egui::ComboBox::from_id_salt("font family")
-                .selected_text(&f.family)
-                .height(300.0)
-                .show_ui(ui, |ui| {
-                    for fam in snapix_core::edit::text::families() {
-                        let sel = fam == f.family;
-                        if ui.selectable_label(sel, &fam).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
-                            f.family = fam;
-                        }
+    control_row(ui, t("markup-font"), |ui, label| {
+        egui::ComboBox::from_id_salt("font family")
+            .selected_text(&f.family)
+            .width(150.0)
+            .truncate()
+            .height(300.0)
+            .show_ui(ui, |ui| {
+                for fam in snapix_core::edit::text::families() {
+                    let sel = fam == f.family;
+                    let item = ui.selectable_label(sel, &fam);
+                    if item.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                        f.family = fam;
                     }
-                })
-                .response
-                .on_hover_cursor(egui::CursorIcon::PointingHand);
-            ui.end_row();
-            ui.label(t("markup-font-size"));
-            let r = ui
-                .add(
-                    egui::Slider::new(
-                        &mut f.size,
-                        *snapix_core::edit::text::TEXT_SIZES.start()..=*snapix_core::edit::text::TEXT_SIZES.end(),
-                    )
-                    .logarithmic(true)
-                    .suffix(" px"),
-                )
-                .on_hover_cursor(egui::CursorIcon::PointingHand);
-            held = r.dragged();
-            ui.end_row();
-            ui.label("");
-            ui.horizontal(|ui| {
-                let mut bold = f.weight >= 600;
-                if ui.toggle_value(&mut bold, egui::RichText::new("B").strong()).changed() {
-                    f.weight = if bold { 700 } else { 400 };
                 }
-                ui.toggle_value(&mut f.italic, egui::RichText::new("I").italics());
-                ui.separator();
-                for (al, id) in [
-                    (TextAlign::Left, "markup-align-left"),
-                    (TextAlign::Center, "markup-align-center"),
-                    (TextAlign::Right, "markup-align-right"),
-                ] {
-                    ui.selectable_value(&mut a, al, t(id)).on_hover_cursor(egui::CursorIcon::PointingHand);
-                }
-            });
-            ui.end_row();
-        });
+            })
+            .response
+            .labelled_by(label)
+            .on_hover_cursor(egui::CursorIcon::PointingHand);
+    });
+    let sizes = Scale {
+        logarithmic: true,
+        ..Scale::whole(snapix_core::edit::text::TEXT_SIZES, " px")
+    };
+    held |= value_row(ui, t("markup-font-size"), &mut f.size, sizes).0.dragged();
+    ui.horizontal(|ui| {
+        use crate::ui::icons::{self, Icon};
+        ui.spacing_mut().item_spacing.x = 4.0;
+        let mut bold = f.weight >= 600;
+        let b = crate::style::strong(ui.ctx(), "B");
+        if ui.toggle_value(&mut bold, b).changed() {
+            f.weight = if bold { 700 } else { 400 };
+        }
+        ui.toggle_value(&mut f.italic, egui::RichText::new("I").italics());
+        ui.separator();
+        for (al, icon, id) in [
+            (TextAlign::Left, Icon::AlignLeft, "markup-align-left"),
+            (TextAlign::Center, Icon::AlignCenter, "markup-align-center"),
+            (TextAlign::Right, Icon::AlignRight, "markup-align-right"),
+        ] {
+            if icons::button(ui, icon, a == al, t(id), "").clicked() {
+                a = al;
+            }
+        }
+    });
     if f != *font || a != align {
         if held {
             start_gesture(m);
@@ -739,41 +805,37 @@ fn font_editor(ui: &mut egui::Ui, m: &mut Markup, font: &FontSpec, align: TextAl
 /// The image adjustments: one slider per parameter (one history entry while it is held), Reset.
 fn adjust_panel(ui: &mut egui::Ui, m: &mut Markup) {
     use snapix_core::edit::adjust::Param;
-    title(ui, &t("markup-tool-adjust"));
     let mut a = m.doc().adjust;
-    egui::Grid::new("adjust grid")
-        .num_columns(2)
-        .spacing([8.0, 6.0])
-        .show(ui, |ui| {
-            for p in Param::ALL.iter().copied() {
-                ui.label(t(match p {
-                    Param::Exposure => "markup-adjust-exposure",
-                    Param::Brightness => "markup-adjust-brightness",
-                    Param::Contrast => "markup-adjust-contrast",
-                    Param::Saturation => "markup-adjust-saturation",
-                    Param::Temperature => "markup-adjust-temperature",
-                    Param::Hue => "markup-adjust-hue",
-                    Param::Sharpness => "markup-adjust-sharpness",
-                }));
-                let (lo, hi) = p.range();
-                let mut v = a.get(p);
-                let slider = egui::Slider::new(&mut v, lo..=hi).clamping(egui::SliderClamping::Always);
-                let slider = match p {
-                    Param::Exposure => slider.suffix(" EV").fixed_decimals(2).step_by(0.05),
-                    Param::Hue => slider.suffix("°").fixed_decimals(0).step_by(1.0),
-                    _ => slider.fixed_decimals(0).step_by(1.0),
-                };
-                let r = ui.add(slider).on_hover_cursor(egui::CursorIcon::PointingHand);
-                // a double click puts this parameter back to neutral
-                if r.double_clicked() {
-                    v = 0.0;
-                }
-                if v != a.get(p) {
-                    a.set(p, v);
-                }
-                ui.end_row();
-            }
+    for p in Param::ALL.iter().copied() {
+        let name = t(match p {
+            Param::Exposure => "markup-adjust-exposure",
+            Param::Brightness => "markup-adjust-brightness",
+            Param::Contrast => "markup-adjust-contrast",
+            Param::Saturation => "markup-adjust-saturation",
+            Param::Temperature => "markup-adjust-temperature",
+            Param::Hue => "markup-adjust-hue",
+            Param::Sharpness => "markup-adjust-sharpness",
         });
+        let (lo, hi) = p.range();
+        let scale = match p {
+            Param::Exposure => Scale {
+                step: 0.05,
+                decimals: 2,
+                ..Scale::whole(lo..=hi, " EV")
+            },
+            Param::Hue => Scale::whole(lo..=hi, "°"),
+            _ => Scale::whole(lo..=hi, ""),
+        };
+        let mut v = a.get(p);
+        // a double click on the slider puts this parameter back to neutral
+        let (_, reset) = value_row(ui, name, &mut v, scale);
+        if reset {
+            v = 0.0;
+        }
+        if v != a.get(p) {
+            a.set(p, v);
+        }
+    }
     if a != m.doc().adjust {
         start_gesture(m);
         m.set_adjust(a);
@@ -794,7 +856,6 @@ fn adjust_panel(ui: &mut egui::Ui, m: &mut Markup) {
 fn crop_panel(ui: &mut egui::Ui, m: &mut Markup) {
     let doc = m.doc().clone();
     let Some(c) = &mut m.crop else { return };
-    title(ui, &t("markup-tool-crop"));
     ui.horizontal(|ui| {
         egui::ComboBox::from_id_salt("crop aspect")
             .selected_text(t(c.preset))
@@ -802,7 +863,11 @@ fn crop_panel(ui: &mut egui::Ui, m: &mut Markup) {
             .show_ui(ui, |ui| {
                 let mut list = |ui: &mut egui::Ui, presets: &[(&'static str, crop::Aspect)]| {
                     for (id, _) in presets {
-                        if ui.selectable_label(c.preset == *id, t(id)).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                        if ui
+                            .selectable_label(c.preset == *id, t(id))
+                            .on_hover_cursor(egui::CursorIcon::PointingHand)
+                            .clicked()
+                        {
                             c.pick(&doc, id);
                         }
                     }
@@ -812,7 +877,11 @@ fn crop_panel(ui: &mut egui::Ui, m: &mut Markup) {
                 ui.label(egui::RichText::new(t("markup-crop-social")).small().weak());
                 list(ui, crop::SOCIAL);
                 ui.separator();
-                if ui.selectable_label(c.preset == crop::CUSTOM, t(crop::CUSTOM)).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                if ui
+                    .selectable_label(c.preset == crop::CUSTOM, t(crop::CUSTOM))
+                    .on_hover_cursor(egui::CursorIcon::PointingHand)
+                    .clicked()
+                {
                     let (w, h) = match c.aspect {
                         crop::Aspect::Ratio(w, h) => (w, h),
                         _ => (3, 2),
@@ -822,7 +891,7 @@ fn crop_panel(ui: &mut egui::Ui, m: &mut Markup) {
             })
             .response
             .on_hover_cursor(egui::CursorIcon::PointingHand);
-        if ui.button(t("markup-crop-swap")).on_hover_text("X").clicked() {
+        if tip(ui.button(t("markup-crop-swap")), t("markup-crop-swap"), "X").clicked() {
             c.invert(&doc);
         }
     });
@@ -845,13 +914,14 @@ fn crop_panel(ui: &mut egui::Ui, m: &mut Markup) {
         &[("w", &shown.0.to_string()), ("h", &shown.1.to_string())],
     ));
     ui.horizontal_wrapped(|ui| {
-        if ui.button(t("markup-crop-apply")).on_hover_text("Enter").clicked() {
+        let apply = ui.add(crate::style::primary(t("markup-crop-apply")));
+        if tip(apply, t("markup-crop-apply"), "Enter").clicked() {
             m.button("crop-apply");
         }
         if ui.button(t("markup-crop-reset")).clicked() {
             m.button("crop-reset");
         }
-        if ui.button(t("button-cancel")).on_hover_text("Esc").clicked() {
+        if tip(ui.button(t("button-cancel")), t("button-cancel"), "Esc").clicked() {
             m.button("crop-cancel");
         }
     });
@@ -1026,4 +1096,27 @@ fn handle_box(p: &egui::Painter, at: Pos2) {
         Stroke::new(1.5, ACCENT),
         egui::StrokeKind::Middle,
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn showing_a_value_never_changes_it() {
+        let ctx = egui::Context::default();
+        // between two steps, and outside the range (from an older project)
+        for start in [4.5f32, 250.0] {
+            let mut v = start;
+            let mut changed = false;
+            for _ in 0..3 {
+                let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                    let (r, reset) = value_row(ui, "Width".into(), &mut v, Scale::whole(1.0..=40.0, " px"));
+                    changed |= r.changed() || reset;
+                });
+                out.textures_delta.clear();
+            }
+            assert!(v == start && !changed, "{start} became {v}");
+        }
+    }
 }

@@ -28,23 +28,34 @@ pub enum Icon {
     Adjust,
     /// A framed picture: insert an image (watermark).
     Image,
+    /// Lines of text against one side, or centred.
+    AlignLeft,
+    AlignCenter,
+    AlignRight,
     /// A bin: delete.
     Trash,
 }
 
-/// Icon-only button (28×26 pt), highlighted while `selected`.
-pub fn button(ui: &mut egui::Ui, icon: Icon, selected: bool, tip: impl Into<egui::WidgetText>) -> egui::Response {
-    let (rect, resp) = ui.allocate_exact_size(vec2(28.0, 26.0), egui::Sense::click());
+/// Icon-only button (30×28 pt), highlighted while `selected`. `name` and the shortcut `key` (may be
+/// empty) are its tooltip.
+pub fn button(ui: &mut egui::Ui, icon: Icon, selected: bool, name: impl Into<String>, key: &str) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(vec2(30.0, 28.0), egui::Sense::click());
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, ui.is_enabled(), selected, ""));
     if ui.is_rect_visible(rect) {
         let v = ui.style().interact_selectable(&resp, selected);
         if selected || resp.hovered() || resp.is_pointer_button_down_on() {
-            let bg = if selected { crate::style::ACCENT } else { v.bg_fill };
+            let bg = if selected { crate::style::ACCENT_FILL } else { v.bg_fill };
             ui.painter().rect_filled(rect, 7.0, bg);
         }
         let ink = if selected { Color32::WHITE } else { v.fg_stroke.color };
-        paint(ui.painter(), rect.shrink2(vec2(6.5, 5.5)), icon, ink);
+        paint(ui.painter(), rect.shrink2(vec2(7.0, 6.0)), icon, ink);
+        // reached with Tab
+        if resp.has_focus() {
+            let ring = Stroke::new(2.0, crate::style::FOCUS);
+            ui.painter().rect_stroke(rect, 7.0, ring, egui::StrokeKind::Inside);
+        }
     }
-    resp.on_hover_text(tip).on_hover_cursor(egui::CursorIcon::PointingHand)
+    super::tip::tip(resp, name, key).on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
 /// Points of an arc (centre and radius in unit coordinates, angles in degrees, clockwise on
@@ -188,6 +199,16 @@ pub fn paint(p: &egui::Painter, r: Rect, icon: Icon, color: Color32) {
                 for y in [0.15, 0.5, 0.85] {
                     p.circle_filled(at((x, y)), 1.6, color);
                 }
+            }
+        }
+        AlignLeft | AlignCenter | AlignRight => {
+            for (y, w) in [(0.12, 1.0), (0.37, 0.6), (0.63, 1.0), (0.88, 0.6)] {
+                let x = match icon {
+                    AlignLeft => 0.0,
+                    AlignCenter => (1.0 - w) / 2.0,
+                    _ => 1.0 - w,
+                };
+                line(&[(x, y), (x + w, y)]);
             }
         }
         Image => {
