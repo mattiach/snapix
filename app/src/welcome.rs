@@ -39,8 +39,8 @@ impl Welcome {
     pub fn open(el: &ActiveEventLoop, gpu: &Gpu, capture: Option<Hotkey>, taken: bool) -> Result<Welcome, String> {
         let attrs = Window::default_attributes()
             .with_title(t("welcome-title"))
-            .with_inner_size(LogicalSize::new(640.0, 600.0))
-            .with_min_inner_size(LogicalSize::new(600.0, 560.0))
+            .with_inner_size(LogicalSize::new(680.0, 680.0))
+            .with_min_inner_size(LogicalSize::new(620.0, 560.0))
             .with_visible(false);
         let window = Arc::new(el.create_window(attrs).map_err(|e| format!("welcome window: {e}"))?);
         let surface = gpu
@@ -139,7 +139,8 @@ impl Welcome {
         let ctx = painter.ctx.clone();
         let packaged = snapix_win::paths::is_packaged();
         let full = ctx.run_ui(raw, |ui| {
-            egui::CentralPanel::default().show(ui, |ui| {
+            let frame = egui::Frame::central_panel(ui.style()).inner_margin(egui::Margin::same(20));
+            egui::CentralPanel::default().frame(frame).show(ui, |ui| {
                 egui::ScrollArea::vertical().show(ui, |ui| self.ui(ui, packaged));
             });
         });
@@ -151,7 +152,7 @@ impl Welcome {
 
     fn ui(&mut self, ui: &mut egui::Ui, packaged: bool) {
         ui.add_space(6.0);
-        ui.label(egui::RichText::new(t("welcome-heading")).size(22.0).strong());
+        ui.label(crate::style::strong(ui.ctx(), t("welcome-heading")).size(22.0));
         ui.label(t("welcome-intro"));
         ui.add_space(12.0);
         // the flow, as three cards
@@ -160,21 +161,28 @@ impl Welcome {
             (Icon::Arrow, "welcome-step-annotate"),
             (Icon::Copy, "welcome-step-share"),
         ];
+        // as tall as the longest text needs, in any language
+        let gap = ui.spacing().item_spacing.x;
+        let inside = (ui.available_width() - 2.0 * gap) / 3.0 - 14.0;
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        let lines = |id: &str| ui.fonts_mut(|f| f.layout(t(id), font.clone(), egui::Color32::WHITE, inside).size().y);
+        let text = steps.iter().map(|(_, id)| lines(id)).fold(0.0, f32::max);
         ui.columns(3, |cols| {
             for (i, (col, (icon, id))) in cols.iter_mut().zip(steps).enumerate() {
                 egui::Frame::group(col.style()).corner_radius(10.0).show(col, |ui| {
-                    ui.set_min_height(120.0);
+                    // the icon and the number above the text
+                    ui.set_min_height(text + 78.0);
                     ui.vertical_centered(|ui| {
                         let (rect, _) = ui.allocate_exact_size(egui::vec2(36.0, 36.0), egui::Sense::hover());
                         icons::paint(ui.painter(), rect, icon, crate::style::ACCENT);
-                        ui.label(egui::RichText::new(format!("{}.", i + 1)).strong());
+                        ui.label(crate::style::strong(ui.ctx(), format!("{}.", i + 1)));
                         ui.add(egui::Label::new(t(id)).wrap());
                     });
                 });
             }
         });
         ui.add_space(16.0);
-        ui.label(egui::RichText::new(t("welcome-shortcut")).size(16.0).strong());
+        ui.label(crate::style::strong(ui.ctx(), t("welcome-shortcut")).size(16.0));
         ui.add(egui::Label::new(t("welcome-shortcut-help")).wrap());
         match self.capture.ui(ui, true) {
             Some(Change::Started) => self.out = Some(Out::Recording(true)),
