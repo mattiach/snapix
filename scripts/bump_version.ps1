@@ -8,6 +8,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $tomlPath = Join-Path $root 'Cargo.toml'
 $issPath = Join-Path $root 'dist\win\snapix.iss'
 $lockPath = Join-Path $root 'Cargo.lock'
+$manifestPath = Join-Path $root 'dist\win\msix\AppxManifest.xml'
 
 $toml = [IO.File]::ReadAllText($tomlPath)
 $match = [regex]::Match($toml, '(?m)^[ \t]*version = "(\d+)\.(\d+)\.(\d+)"\r?$')
@@ -41,6 +42,14 @@ if ($lockMatches.Count -ne 3) {
     throw "Attese 3 voci Snapix versione $oldVersion in Cargo.lock, trovate $($lockMatches.Count)"
 }
 
+# MSIX uses four numbers, the last one always 0. The old value is not compared with Cargo.toml:
+# the manifest may be behind, and the bump realigns it.
+$manifest = [IO.File]::ReadAllText($manifestPath)
+$manifestPattern = '(<Identity\s[^>]*?\bVersion=")\d+\.\d+\.\d+\.\d+(")'
+if ([regex]::Matches($manifest, $manifestPattern).Count -ne 1) {
+    throw 'Versione Identity non trovata in AppxManifest.xml'
+}
+
 $toml = [regex]::Replace(
     $toml,
     '(?m)^([ \t]*version = ")[^"]+("\r?)$',
@@ -52,10 +61,12 @@ $lock = [regex]::Replace($lock, $lockPattern, [System.Text.RegularExpressions.Ma
     param($m)
     $m.Groups[1].Value + $newVersion + $m.Groups[2].Value
 })
+$manifest = [regex]::Replace($manifest, $manifestPattern, "`${1}$newVersion.0`${2}")
 
 $utf8 = [System.Text.UTF8Encoding]::new($false)
 [IO.File]::WriteAllText($tomlPath, $toml, $utf8)
 [IO.File]::WriteAllText($issPath, $iss, $utf8)
 [IO.File]::WriteAllText($lockPath, $lock, $utf8)
+[IO.File]::WriteAllText($manifestPath, $manifest, $utf8)
 
 Write-Host "Updated version: $oldVersion -> $newVersion"
