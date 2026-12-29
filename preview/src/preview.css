@@ -12,12 +12,12 @@
 }
 
 :root {
-  --ground: #0e0f12;
+  --ground: #0b0a1a;
   --panel: #1a1c21;
-  --line: rgb(255 255 255 / 0.09);
+  --line: rgb(255 255 255 / 0.18);
   --text: #f2f3f5;
-  --muted: #9a9fa8;
-  --accent: #1a7dff;
+  --muted: #c9cdd8;
+  --accent: #5aa9ff;
 }
 
 * {
@@ -29,16 +29,17 @@
 body {
   display: grid;
   grid-template-rows: auto 1fr;
-  gap: 48px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
   width: 100vw;
   height: 100vh;
-  padding: 56px 72px 72px;
+  padding: 56px 88px 56px;
   overflow: hidden;
   font-family: "Lato", "Segoe UI", sans-serif;
   color: var(--text);
   background:
-    radial-gradient(45% 60% at 30% 58%, rgb(26 125 255 / 0.22), transparent 70%),
-    radial-gradient(circle, rgb(255 255 255 / 0.06) 1px, transparent 1.5px) 0 0 / 28px 28px,
+    radial-gradient(60% 85% at 62% 10%, rgb(124 77 255 / 0.9), transparent),
+    radial-gradient(60% 90% at 96% 96%, rgb(0 160 255 / 0.95), transparent),
     var(--ground);
 }
 
@@ -49,20 +50,22 @@ header {
 }
 .brand {
   display: flex;
-  gap: 14px;
+  gap: 18px;
   align-items: center;
-  font-size: 28px;
+  font-size: 44px;
   font-weight: 700;
+  letter-spacing: -0.02em;
 }
 .brand img {
-  width: 44px;
-  height: 44px;
+  width: 64px;
+  height: 64px;
 }
 .brand small {
-  padding-left: 14px;
-  margin-left: 2px;
-  font-size: 18px;
+  padding-left: 20px;
+  margin-left: 4px;
+  font-size: 26px;
   font-weight: 400;
+  letter-spacing: 0;
   color: var(--muted);
   border-left: 1px solid var(--line);
 }
@@ -72,19 +75,19 @@ header {
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 16px;
+  font-size: 22px;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
   letter-spacing: 0.08em;
 }
 .steps i {
-  width: 28px;
-  height: 4px;
-  background: var(--line);
-  border-radius: 2px;
+  width: 34px;
+  height: 5px;
+  background: rgb(255 255 255 / 0.28);
+  border-radius: 3px;
 }
 .steps i.on {
-  background: var(--accent);
+  background: #fff;
 }
 .steps span {
   margin-left: 10px;
@@ -92,29 +95,31 @@ header {
 
 main {
   display: grid;
-  grid-template-columns: 1fr 560px;
-  gap: 80px;
+  grid-template-columns: 700px 1106px;
+  gap: 74px;
   align-items: center;
   min-height: 0;
+  perspective: 2600px;
+  perspective-origin: 1327px 50%;
 }
 
 /* The screenshot is shown whole unless the page crops it, for the maximised
    captures with wide empty margins: --ratio and --focus pick the area, --trim
    cuts that fraction of the height off the top (the title and menu bars). */
 .shot {
-  justify-self: center;
-  max-width: 100%;
-  max-height: 100%;
+  width: 100%;
   aspect-ratio: var(--ratio, auto);
   overflow: hidden;
   background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow:
-    0 0 0 10px rgb(255 255 255 / 0.03),
-    0 50px 100px -30px rgb(0 0 0 / 0.8);
+    0 0 0 2px rgb(255 255 255 / 0.2),
+    0 60px 120px rgb(0 0 0 / 0.65);
+  transform: rotateY(17deg) rotateX(2deg);
+  transform-origin: 0 50%;
 }
 .shot.crop {
+  width: auto;
   height: 100%;
 }
 .shot img {
@@ -126,31 +131,36 @@ main {
   translate: 0 calc(var(--trim, 0) * -100%);
 }
 
+.copy {
+  order: -1;
+}
+
 .tag {
   display: inline-block;
-  padding: 7px 16px;
+  padding: 8px 20px;
   margin-bottom: 26px;
-  font-size: 16px;
+  font-size: 22px;
   font-weight: 700;
   color: var(--accent);
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  background: rgb(26 125 255 / 0.12);
-  border: 1px solid rgb(26 125 255 / 0.35);
+  letter-spacing: 0.1em;
+  background: rgb(90 169 255 / 0.14);
+  border: 1px solid rgb(90 169 255 / 0.45);
   border-radius: 99px;
 }
 
 h1 {
   margin-bottom: 24px;
-  font-size: 60px;
+  font-size: 84px;
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.02em;
 }
 
 .sub {
-  font-size: 23px;
-  line-height: 1.55;
+  font-size: 29px;
+  line-height: 1.45;
+  text-wrap: pretty;
   color: var(--muted);
 }
 
@@ -158,11 +168,11 @@ h1 {
 dl {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 16px 20px;
+  gap: 14px 24px;
   align-items: center;
-  padding-top: 32px;
-  margin-top: 36px;
-  font-size: 19px;
+  padding-top: 30px;
+  margin-top: 32px;
+  font-size: 26px;
   border-top: 1px solid var(--line);
 }
 dt {
@@ -170,10 +180,10 @@ dt {
   gap: 6px;
 }
 kbd {
-  min-width: 38px;
-  padding: 6px 11px;
+  min-width: 46px;
+  padding: 6px 13px;
   font-family: inherit;
-  font-size: 16px;
+  font-size: 21px;
   font-weight: 700;
   text-align: center;
   background: var(--panel);
@@ -185,29 +195,39 @@ dd {
   color: var(--muted);
 }
 
-/* Square: screenshot on top, copy below, shortcuts dropped for room. */
+/* Square: copy on top, screenshot below, shortcuts dropped for room. */
 @media (aspect-ratio < 1.2) {
   body {
-    padding: 48px 64px 60px;
+    gap: 28px;
+    padding: 48px 72px 44px;
     background:
-      radial-gradient(70% 45% at 50% 32%, rgb(26 125 255 / 0.22), transparent 70%),
-      radial-gradient(circle, rgb(255 255 255 / 0.06) 1px, transparent 1.5px) 0 0 / 28px 28px,
+      radial-gradient(90% 60% at 100% 0%, rgb(124 77 255 / 0.9), transparent),
+      radial-gradient(90% 60% at 100% 100%, rgb(0 160 255 / 0.95), transparent),
       var(--ground);
   }
   main {
     grid-template-rows: 1fr auto;
     grid-template-columns: 1fr;
-    gap: 44px;
+    gap: 32px;
+  }
+  .shot {
+    transform: none;
+  }
+  .copy {
+    align-self: start;
+    margin-top: 40px;
   }
   .tag {
-    margin-bottom: 20px;
+    margin-bottom: 14px;
+    font-size: 19px;
   }
   h1 {
-    margin-bottom: 16px;
-    font-size: 50px;
+    margin-bottom: 14px;
+    font-size: 62px;
   }
   .sub {
-    font-size: 22px;
+    font-size: 27px;
+    line-height: 1.35;
   }
   dl {
     display: none;

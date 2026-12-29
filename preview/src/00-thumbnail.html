@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <link href="preview.css" rel="stylesheet">
+    <title>Snapix</title>
+    <style>
+      body {
+        position: relative;
+        display: block;
+        padding: 0;
+      }
+      .intro {
+        position: absolute;
+        top: 50%;
+        left: 88px;
+        translate: 0 -50%;
+      }
+      .name {
+        display: flex;
+        gap: 34px;
+        align-items: center;
+        font-size: 184px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.035em;
+      }
+      .name img {
+        width: 172px;
+        height: 172px;
+      }
+      .intro h1 {
+        margin: 64px 0 44px;
+        font-size: 78px;
+        line-height: 1.12;
+      }
+      .intro p {
+        font-size: 37px;
+        color: #c9cdd8;
+      }
+      .stage {
+        position: absolute;
+        top: 50%;
+        left: 862px;
+        width: 1106px;
+        translate: 0 -50%;
+        perspective: 2600px;
+      }
+      .stage img {
+        display: block;
+        width: 100%;
+        border-radius: 16px;
+        box-shadow:
+          0 0 0 2px rgb(255 255 255 / 0.2),
+          0 60px 120px rgb(0 0 0 / 0.65);
+        transform: rotateY(17deg) rotateX(2deg);
+        transform-origin: 0 50%;
+      }
+      @media (aspect-ratio < 1.2) {
+        body {
+          padding: 0;
+        }
+        .intro {
+          top: 64px;
+          left: 72px;
+          translate: none;
+        }
+        .name {
+          gap: 26px;
+          font-size: 136px;
+        }
+        .name img {
+          width: 128px;
+          height: 128px;
+        }
+        .intro h1 {
+          margin: 32px 0 20px;
+          font-size: 58px;
+        }
+        .intro h1 br:last-of-type {
+          display: none;
+        }
+        .intro p {
+          font-size: 32px;
+        }
+        .stage {
+          top: 470px;
+          left: 72px;
+          width: 1056px;
+          translate: none;
+        }
+        .stage img {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="intro">
+      <div class="name"><img alt="" src="../../assets/icon/snapix_5x.png">Snapix</div>
+      <h1>Free, open-source<br> screenshot tool<br> for Windows.</h1>
+      <p>No account · No cloud · No telemetry</p>
+    </div>
+    <div class="stage"><img alt="" src="../screenshots/5.png"></div>
+  </body>
+</html>

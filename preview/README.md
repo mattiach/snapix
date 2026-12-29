@@ -10,7 +10,8 @@ Promotional images of Snapix, rebuilt whenever the interface changes noticeably.
   Ubuntu Font Licence in `UFL.txt`).
 - `screenshots/`: those pages rendered at 150 %. Generated, never edited by hand.
 - `src/`: one HTML page per feature, all styled by `preview.css`. The same page gives both layouts: wide
-  (screenshot left, text and shortcuts right) and square (screenshot on top, text below).
+  (text and shortcuts left, screenshot in perspective right) and square (text on top, screenshot below).
+  `00-thumbnail.html` is the exception: the Microsoft Store thumbnail, the name and tagline next to screen 5.
 - `renders/wide/` (1920×1080) and `renders/square/` (1200×1200): the generated PNGs. Never edit them by hand.
 
 | Screen  | Shows                                                               | Photo | Used by  |

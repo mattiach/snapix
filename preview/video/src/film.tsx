@@ -1,6 +1,8 @@
 import { Audio } from "@remotion/media";
 import { AbsoluteFill, Img, interpolate, useCurrentFrame } from "remotion";
 import icon from "../../../assets/icon/snapix.png";
+import logo from "../../../assets/icon/snapix_5x.png";
+import app from "../../screenshots/5.png";
 import music from "../music.wav";
 import { onImage, REGION } from "./geometry";
 import { at } from "./script";
@@ -122,6 +124,12 @@ const Toast = () => {
 
 // ---------------------------------------------------------------- end card
 
+const END_GROUND = [
+  "radial-gradient(60% 85% at 62% 10%, rgb(124 77 255 / 0.9), transparent)",
+  "radial-gradient(60% 90% at 96% 96%, rgb(0 160 255 / 0.95), transparent)",
+  "#0b0a1a",
+].join(", ");
+
 const End = () => {
   const f = useCurrentFrame();
   const s = at(f);
@@ -130,15 +138,37 @@ const End = () => {
     const t = interpolate(f, [cue("endCard") + d, cue("endCard") + d + 18], [0, 1], { ...clamp, easing: ease });
     return { opacity: t, translate: `0 ${(1 - t) * 16}px` };
   };
+  const enter = interpolate(f, [cue("endCard") + 8, cue("endCard") + 38], [0, 1], { ...clamp, easing: ease });
   return (
-    <AbsoluteFill style={{ background: `rgb(0 0 0 / ${0.72 * s.end})`, color: film.text, fontFamily: film.font, justifyContent: "center", paddingLeft: 260 }}>
-      <div style={{ alignItems: "center", display: "flex", gap: 36, ...line(8) }}>
-        <Img src={icon} style={{ height: 128, width: 128 }} />
-        <span style={{ fontSize: 120, fontWeight: 700, letterSpacing: "-0.03em" }}>Snapix</span>
+    <AbsoluteFill style={{ background: END_GROUND, color: film.text, fontFamily: film.font, opacity: s.end }}>
+      <div style={{ left: 88, position: "absolute", top: "50%", translate: "0 -50%" }}>
+        <div style={{ alignItems: "center", display: "flex", gap: 34, ...line(8) }}>
+          <Img src={logo} style={{ height: 172, width: 172 }} />
+          <span style={{ fontSize: 184, fontWeight: 700, letterSpacing: "-0.035em", lineHeight: 1 }}>Snapix</span>
+        </div>
+        <div style={{ fontSize: 78, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.12, marginTop: 56, ...line(18) }}>
+          Free, open-source
+          <br />
+          screenshot tool
+          <br />
+          for Windows.
+        </div>
+        <div style={{ color: "#c9cdd8", fontSize: 37, marginTop: 40, ...line(26) }}>No account · No cloud · No telemetry</div>
+        <div style={{ fontSize: 42, fontWeight: 700, marginTop: 36, ...line(40) }}>github.com/mattiach/snapix</div>
       </div>
-      <div style={{ color: film.muted, fontSize: 40, marginTop: 34, ...line(18) }}>Free, open-source screenshot tool for Windows.</div>
-      <div style={{ color: film.muted, fontSize: 30, marginTop: 14, ...line(26) }}>No account · No cloud · No telemetry</div>
-      <div style={{ fontSize: 34, fontWeight: 700, marginTop: 56, ...line(40) }}>github.com/mattiach/snapix</div>
+      <div style={{ left: 862, opacity: enter, perspective: 2600, position: "absolute", top: "50%", translate: `${(1 - enter) * 60}px -50%`, width: 1106 }}>
+        <Img
+          src={app}
+          style={{
+            borderRadius: 16,
+            boxShadow: "0 0 0 2px rgb(255 255 255 / 0.2), 0 60px 120px rgb(0 0 0 / 0.65)",
+            display: "block",
+            transform: "rotateY(17deg) rotateX(2deg)",
+            transformOrigin: "0 50%",
+            width: "100%",
+          }}
+        />
+      </div>
     </AbsoluteFill>
   );
 };
